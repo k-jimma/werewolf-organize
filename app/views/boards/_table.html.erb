@@ -1,0 +1,216 @@
+<table class="board-table">
+  <thead>
+    <tr>
+      <th></th>
+      <th>CO</th>
+      <% day_numbers.each do |day_number| %>
+        <th><%= day_number %>日目</th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>吊り</th>
+      <td class="board-table__empty"></td>
+      <% day_numbers.each do |day_number| %>
+        <td>
+          <% if day_number.zero? %>
+            <span class="board-table__empty">-</span>
+          <% else %>
+            <%= turbo_frame_tag "event_execution_day_#{day_number}" do %>
+              <% event = events_by_day_type[[day_number, "execution"]]&.last %>
+              <div class="board__cell-value"><%= event&.player&.number %>. <%= event&.player&.name %></div>
+              <div data-controller="dialog">
+                <button type="button" data-action="dialog#open">選択</button>
+                <dialog data-dialog-target="dialog">
+                  <div class="board-table__picker">
+                    <% players.each do |player| %>
+                      <%= button_to board_events_path, method: :post, params: {
+                        event_type: "execution",
+                        day_number: day_number,
+                        player_id: player.id
+                      }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                        <%= player.number %>. <%= player.name %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </dialog>
+              </div>
+            <% end %>
+          <% end %>
+        </td>
+      <% end %>
+    </tr>
+    <tr>
+      <th>噛み</th>
+      <td class="board-table__empty"></td>
+      <% day_numbers.each do |day_number| %>
+        <td>
+          <%= turbo_frame_tag "event_bite_day_#{day_number}" do %>
+            <% event = events_by_day_type[[day_number, "bite"]]&.last %>
+            <div class="board__cell-value"><%= event&.player&.number %>. <%= event&.player&.name %></div>
+            <div data-controller="dialog">
+              <button type="button" data-action="dialog#open">選択</button>
+              <dialog data-dialog-target="dialog">
+                <div class="board-table__picker">
+                  <% players.each do |player| %>
+                    <%= button_to board_events_path, method: :post, params: {
+                      event_type: "bite",
+                      day_number: day_number,
+                      player_id: player.id
+                    }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                      <%= player.number %>. <%= player.name %>
+                    <% end %>
+                  <% end %>
+                </div>
+              </dialog>
+            </div>
+          <% end %>
+        </td>
+      <% end %>
+    </tr>
+    <% roles = [
+      { key: "seer", label: "占い師", results: %w[white black] },
+      { key: "medium", label: "霊能者", results: %w[white black] },
+      { key: "hunter", label: "騎士", results: %w[gj] }
+    ] %>
+    <% roles.each do |role| %>
+      <% claims = claims_by_role[role[:key]] || [] %>
+      <% row_count = [claims.size, 1].max %>
+      <% row_count.times do |row_index| %>
+        <% claim = claims[row_index] %>
+        <tr>
+          <% if row_index.zero? %>
+            <th rowspan="<%= row_count %>">
+              <div class="board-table__role">
+                <span><%= role[:label] %></span>
+                <div data-controller="dialog">
+                  <button type="button" data-action="dialog#open">+</button>
+                  <dialog data-dialog-target="dialog">
+                    <div class="board-table__picker">
+                      <% players.each do |player| %>
+                        <%= button_to board_claims_path, method: :post, params: {
+                          role_type: role[:key],
+                          player_id: player.id
+                        }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                          <%= player.number %>. <%= player.name %>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </dialog>
+                </div>
+              </div>
+            </th>
+          <% end %>
+          <td>
+            <% if claim %>
+              <span><%= claim.player.number %>. <%= claim.player.name %></span>
+            <% else %>
+              <span class="board-table__empty">未選択</span>
+            <% end %>
+          </td>
+          <% day_numbers.each do |day_number| %>
+            <td>
+              <% if day_number.zero? %>
+                <span class="board-table__empty">-</span>
+              <% elsif claim.nil? %>
+                <span class="board-table__empty">-</span>
+              <% elsif %w[medium hunter].include?(role[:key]) && day_number == 1 %>
+                <span class="board-table__empty">-</span>
+              <% else %>
+                <% death_event = death_by_player_and_day[[claim.player_id, day_number - 1]] %>
+                <% if death_event %>
+                  <span class="board-table__dead"><%= death_event.execution? ? "吊り" : "噛み" %></span>
+                <% else %>
+                  <% result = results_by_role_day_actor[[role[:key], day_number, claim.player_id]]&.last %>
+                  <div class="board__cell-value">
+                    <% if result %>
+                      <%= result.target_player&.number %>. <%= result.target_player&.name %>
+                      <% if result.result.present? %>
+                        <span class="board-table__result">
+                          <%= result.white? ? "⚪️" : result.black? ? "⚫️" : "GJ" %>
+                        </span>
+                      <% else %>
+                        <span class="board-table__empty">未選択</span>
+                      <% end %>
+                    <% else %>
+                      <span class="board-table__empty">未選択</span>
+                    <% end %>
+                  </div>
+                  <div class="board-table__cell-actions">
+                    <div data-controller="dialog">
+                      <button type="button" data-action="dialog#open">対象選択</button>
+                      <dialog data-dialog-target="dialog">
+                        <div class="board-table__picker">
+                          <% players.each do |player| %>
+                            <%= button_to board_judge_results_path, method: :post, params: {
+                              judge_type: role[:key],
+                              day_number: day_number,
+                              actor_player_id: claim.player_id,
+                              target_player_id: player.id,
+                              result: result&.result
+                            }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                              <%= player.number %>. <%= player.name %>
+                            <% end %>
+                          <% end %>
+                        </div>
+                      </dialog>
+                    </div>
+                    <div class="board-table__result-group">
+                      <% if role[:results].size > 1 %>
+                        <% if result&.target_player_id.present? %>
+                          <%= button_to "⚪️", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "white"
+                          }, class: ["board-table__result-button", ("is-active" if result.white?)].compact.join(" ") %>
+                          <%= button_to "⚫️", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "black"
+                          }, class: ["board-table__result-button", ("is-active" if result.black?)].compact.join(" ") %>
+                          <%= button_to "未選択", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: ""
+                          }, class: ["board-table__result-button", ("is-active" if result.result.blank?)].compact.join(" ") %>
+                        <% else %>
+                          <span class="board-table__empty">結果選択は対象選択後</span>
+                        <% end %>
+                      <% else %>
+                        <% if result&.target_player_id.present? %>
+                          <%= button_to "GJ", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "gj"
+                          }, class: ["board-table__result-button", ("is-active" if result.gj?)].compact.join(" ") %>
+                          <%= button_to "未選択", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: ""
+                          }, class: ["board-table__result-button", ("is-active" if result.result.blank?)].compact.join(" ") %>
+                        <% else %>
+                          <span class="board-table__empty">結果選択は対象選択後</span>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,4 @@
+<%= form_with url: board_note_path, method: :patch do %>
+  <textarea name="body" rows="5" placeholder="メモ"><%= note&.body %></textarea>
+  <button type="submit">保存</button>
+<% end %>
