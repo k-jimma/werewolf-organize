@@ -19,10 +19,12 @@ class EventsController < ApplicationController
           result = game.judge_results.find_or_initialize_by(
             day: next_day,
             judge_type: :medium,
-            actor_player_id: claim.player_id
+            actor_player_id: claim.player_id,
+            role_setting_id: claim.role_setting_id
           )
           result.target_player_id = event.player_id
           result.result = nil
+          result.result_text = nil
           result.save!
         end
       end

@@ -7,6 +7,7 @@ class JudgeResultsController < ApplicationController
     judge_result = game.judge_results.find_or_initialize_by(
       day: day,
       judge_type: params[:judge_type],
+      role_setting_id: params[:role_setting_id].presence,
       actor_player_id: params[:actor_player_id]
     )
 
@@ -16,6 +17,9 @@ class JudgeResultsController < ApplicationController
 
     if params.key?(:result)
       judge_result.result = params[:result].presence
+    end
+    if params.key?(:result_text)
+      judge_result.result_text = params[:result_text].presence
     end
 
     if judge_result.target_player_id.present? && judge_result.save

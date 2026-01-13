@@ -1,6 +1,7 @@
 class Claim < ApplicationRecord
   belongs_to :game
   belongs_to :player
+  belongs_to :role_setting, optional: true
 
   enum role_type: {
     unclaimed: 0,
@@ -8,7 +9,8 @@ class Claim < ApplicationRecord
     medium: 2,
     hunter: 3,
     shared: 4,
-    other: 5
+    other: 5,
+    custom: 6
   }
 
   validates :role_type, presence: true

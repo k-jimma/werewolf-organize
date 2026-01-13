@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_13_091251) do
   create_table "claims", force: :cascade do |t|
     t.integer "game_id", null: false
     t.integer "player_id", null: false
@@ -19,9 +19,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
     t.text "memo"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role_setting_id"
     t.index ["game_id", "player_id"], name: "index_claims_on_game_id_and_player_id"
     t.index ["game_id"], name: "index_claims_on_game_id"
     t.index ["player_id"], name: "index_claims_on_player_id"
+    t.index ["role_setting_id"], name: "index_claims_on_role_setting_id"
   end
 
   create_table "days", force: :cascade do |t|
@@ -66,10 +68,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
     t.integer "result"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role_setting_id"
+    t.string "result_text"
     t.index ["actor_player_id"], name: "index_judge_results_on_actor_player_id"
     t.index ["day_id"], name: "index_judge_results_on_day_id"
     t.index ["game_id", "judge_type"], name: "index_judge_results_on_game_id_and_judge_type"
     t.index ["game_id"], name: "index_judge_results_on_game_id"
+    t.index ["role_setting_id"], name: "index_judge_results_on_role_setting_id"
     t.index ["target_player_id"], name: "index_judge_results_on_target_player_id"
   end
 
@@ -114,6 +119,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
     t.integer "slots", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
+    t.json "result_options", default: [], null: false
     t.index ["game_id", "role_type"], name: "index_role_settings_on_game_id_and_role_type"
     t.index ["game_id"], name: "index_role_settings_on_game_id"
   end
@@ -142,6 +149,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
 
   add_foreign_key "claims", "games"
   add_foreign_key "claims", "players"
+  add_foreign_key "claims", "role_settings"
   add_foreign_key "days", "games"
   add_foreign_key "events", "days"
   add_foreign_key "events", "games"
@@ -151,6 +159,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_12_004519) do
   add_foreign_key "judge_results", "games"
   add_foreign_key "judge_results", "players", column: "actor_player_id"
   add_foreign_key "judge_results", "players", column: "target_player_id"
+  add_foreign_key "judge_results", "role_settings"
   add_foreign_key "layout_templates", "users"
   add_foreign_key "notes", "games"
   add_foreign_key "notes", "players"

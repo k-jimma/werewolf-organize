@@ -7,6 +7,7 @@ class ClaimsController < ApplicationController
     claim = game.claims.create!(
       player_id: player_id,
       role_type: params[:role_type],
+      role_setting_id: params[:role_setting_id].presence,
       day_number: params[:day_number].presence,
       memo: params[:memo].presence
     )
@@ -17,10 +18,12 @@ class ClaimsController < ApplicationController
         result = game.judge_results.find_or_initialize_by(
           day: next_day,
           judge_type: :medium,
-          actor_player_id: claim.player_id
+          actor_player_id: claim.player_id,
+          role_setting_id: claim.role_setting_id
         )
         result.target_player_id = execution.player_id
         result.result = nil
+        result.result_text = nil
         result.save!
       end
     end

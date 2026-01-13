@@ -7,6 +7,8 @@ class BoardsController < ApplicationController
     @events_by_day_type = board_table_locals[:events_by_day_type]
     @results_by_role_day_actor = board_table_locals[:results_by_role_day_actor]
     @claims_by_role = board_table_locals[:claims_by_role]
+    @claims_by_role_setting = board_table_locals[:claims_by_role_setting]
+    @role_settings = board_table_locals[:role_settings]
     @execution_by_day = board_table_locals[:execution_by_day]
     @death_by_player_and_day = board_table_locals[:death_by_player_and_day]
   end

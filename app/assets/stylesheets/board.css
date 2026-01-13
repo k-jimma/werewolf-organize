@@ -83,6 +83,12 @@
   gap: 6px;
 }
 
+.board-table__role-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .board-table__empty {
   color: #999;
 }
@@ -122,6 +128,11 @@
 .board-table__result-button.is-active {
   background: #222;
   color: #fff;
+}
+
+.board-table__form {
+  display: grid;
+  gap: 8px;
 }
 
 @media (max-width: 960px) {
