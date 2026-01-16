@@ -11,4 +11,8 @@ class RoleSetting < ApplicationRecord
   def custom?
     role_type == "custom"
   end
+
+  def group?
+    is_group
+  end
 end

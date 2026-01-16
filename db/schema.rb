@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_13_091251) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
   create_table "claims", force: :cascade do |t|
     t.integer "game_id", null: false
     t.integer "player_id", null: false
@@ -121,6 +121,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_13_091251) do
     t.datetime "updated_at", null: false
     t.string "name"
     t.json "result_options", default: [], null: false
+    t.boolean "is_group", default: false, null: false
     t.index ["game_id", "role_type"], name: "index_role_settings_on_game_id_and_role_type"
     t.index ["game_id"], name: "index_role_settings_on_game_id"
   end

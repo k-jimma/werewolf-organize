@@ -27,7 +27,7 @@ Rails.application.routes.draw do
     resources :events, only: [:create]
     resources :claims, only: [:create]
     resources :judge_results, only: [:create]
-    resources :role_settings, only: [:create, :destroy]
+    resources :role_settings, only: [:create, :update, :destroy]
     resource :note, only: [:update]
   end
 

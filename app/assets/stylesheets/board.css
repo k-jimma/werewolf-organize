@@ -135,6 +135,12 @@
   gap: 8px;
 }
 
+.board-table__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (max-width: 960px) {
   .board__columns {
     grid-template-columns: 1fr;

@@ -75,7 +75,13 @@
       { key: "hunter", label: "騎士", results: %w[gj] }
     ] %>
     <% custom_roles = role_settings.map do |setting|
-         { key: "custom", label: setting.name, results: setting.result_options, role_setting_id: setting.id }
+         {
+           key: "custom",
+           label: setting.name,
+           results: setting.result_options,
+           role_setting_id: setting.id,
+           is_group: setting.is_group
+         }
        end %>
     <% roles += custom_roles %>
     <% roles.each do |role| %>
@@ -106,6 +112,28 @@
                     </dialog>
                   </div>
                   <% if role[:key] == "custom" %>
+                    <div data-controller="dialog">
+                      <button type="button" data-action="dialog#open">編集</button>
+                      <dialog data-dialog-target="dialog">
+                        <%= form_with url: board_role_setting_path(role[:role_setting_id]), method: :patch, data: { controller: "autosubmit", action: "turbo:submit-end->dialog#close" } do %>
+                          <div class="board-table__form">
+                            <label>
+                              役職名
+                              <input type="text" name="name" value="<%= role[:label] %>" required />
+                            </label>
+                            <label>
+                              結果内容（改行で複数）
+                              <textarea name="result_options" rows="4"><%= role[:results].join("\n") %></textarea>
+                            </label>
+                            <label class="board-table__checkbox">
+                              <input type="checkbox" name="is_group" <%= "checked" if role[:is_group] %> />
+                              グループ化
+                            </label>
+                            <button type="submit">更新</button>
+                          </div>
+                        <% end %>
+                      </dialog>
+                    </div>
                     <%= button_to "削除", board_role_setting_path(role[:role_setting_id]), method: :delete, form: { data: { turbo_confirm: "この役職を削除しますか？" } } %>
                   <% end %>
                 </div>
@@ -124,6 +152,8 @@
               <% if day_number.zero? %>
                 <span class="board-table__empty">-</span>
               <% elsif claim.nil? %>
+                <span class="board-table__empty">-</span>
+              <% elsif role[:is_group] %>
                 <span class="board-table__empty">-</span>
               <% elsif %w[medium hunter].include?(role[:key]) && day_number == 1 %>
                 <span class="board-table__empty">-</span>
@@ -176,7 +206,9 @@
                     </div>
                     <div class="board-table__result-group">
                       <% if role[:key] == "custom" %>
-                        <% if result&.target_player_id.present? %>
+                        <% if role[:results].empty? %>
+                          <span class="board-table__empty">結果なし</span>
+                        <% elsif result&.target_player_id.present? %>
                           <% role[:results].each do |option| %>
                             <%= button_to option, board_judge_results_path, method: :post, params: {
                               judge_type: role[:key],
@@ -274,6 +306,10 @@
                   <label>
                     結果内容（改行で複数）
                     <textarea name="result_options" rows="4"></textarea>
+                  </label>
+                  <label class="board-table__checkbox">
+                    <input type="checkbox" name="is_group" />
+                    グループ化
                   </label>
                   <button type="submit">追加</button>
                 </div>
