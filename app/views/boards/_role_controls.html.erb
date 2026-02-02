@@ -1,0 +1,135 @@
+<div class="board__panel">
+  <h3>役職登録</h3>
+  <% preset_roles = {
+    "村人" => { alignment: "villager", judge_result: "white" },
+    "人狼" => { alignment: "wolf", judge_result: "black" },
+    "狂人" => { alignment: "wolf", judge_result: "white" },
+    "占い師" => { alignment: "villager", judge_result: "white" },
+    "霊能者" => { alignment: "villager", judge_result: "white" },
+    "騎士" => { alignment: "villager", judge_result: "white" }
+  } %>
+  <div data-controller="dialog">
+    <button type="button" data-action="dialog#open">役職を追加</button>
+    <dialog data-dialog-target="dialog" class="board-table__dialog">
+      <div class="board-table__form">
+        <h3>基本役職</h3>
+        <div class="board-table__form board-table__role-grid">
+          <% preset_roles.each do |name, preset| %>
+            <%= form_with url: board_role_definitions_path, method: :post, class: "board-table__role-block" do %>
+              <label>
+                役職名
+                <input type="text" name="name" value="<%= name %>" readonly />
+              </label>
+              <% if name == "人狼" %>
+                <input type="hidden" name="counts_as_wolf" value="1" />
+              <% end %>
+              <label>
+                陣営
+                <select name="alignment">
+                  <option value="villager" <%= "selected" if preset[:alignment] == "villager" %>>村陣営</option>
+                  <option value="wolf" <%= "selected" if preset[:alignment] == "wolf" %>>狼陣営</option>
+                  <option value="other" <%= "selected" if preset[:alignment] == "other" %>>第三陣営</option>
+                </select>
+              </label>
+              <label>
+                白黒判定
+                <select name="judge_result">
+                  <option value="white" <%= "selected" if preset[:judge_result] == "white" %>>白</option>
+                  <option value="black" <%= "selected" if preset[:judge_result] == "black" %>>黒</option>
+                  <option value="unknown" <%= "selected" if preset[:judge_result] == "unknown" %>>不定</option>
+                </select>
+              </label>
+              <label>
+                人数
+                <input type="number" name="slots" min="0" value="1" />
+              </label>
+              <button type="submit">追加</button>
+            <% end %>
+          <% end %>
+        </div>
+        <h3>任意役職</h3>
+        <%= form_with url: board_role_definitions_path, method: :post do %>
+          <label>
+            役職名
+            <input type="text" name="name" placeholder="第三陣営など" />
+          </label>
+          <label>
+            陣営
+            <select name="alignment">
+              <option value="villager">村陣営</option>
+              <option value="wolf">狼陣営</option>
+              <option value="other">第三陣営</option>
+            </select>
+          </label>
+          <label>
+            白黒判定
+            <select name="judge_result">
+              <option value="unknown">不定</option>
+              <option value="white">白</option>
+              <option value="black">黒</option>
+            </select>
+          </label>
+          <label>
+            人数
+            <input type="number" name="slots" min="0" value="1" />
+          </label>
+          <label>
+            狼数に含める
+            <input type="checkbox" name="counts_as_wolf" />
+          </label>
+          <button type="submit">追加</button>
+        <% end %>
+      </div>
+      <div class="board-table__dialog-actions">
+        <button type="button" data-action="dialog#close">閉じる</button>
+        <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+      </div>
+    </dialog>
+  </div>
+  <div class="board__panel">
+    <h3>ルール設定</h3>
+    <%= form_with url: rules_board_path, method: :patch, data: { controller: "autosubmit" } do %>
+      <div class="board-table__form">
+        <label>
+          騎士の連続護衛
+          <span>
+            <label>
+              <%= radio_button_tag :allow_consecutive_guard, "true", game.allow_consecutive_guard?, data: { action: "autosubmit#submit" } %>
+              あり
+            </label>
+            <label>
+              <%= radio_button_tag :allow_consecutive_guard, "false", !game.allow_consecutive_guard?, data: { action: "autosubmit#submit" } %>
+              なし
+            </label>
+          </span>
+        </label>
+        <label>
+          人狼の噛みなし
+          <span>
+            <label>
+              <%= radio_button_tag :allow_no_bite, "true", game.allow_no_bite?, data: { action: "autosubmit#submit" } %>
+              あり
+            </label>
+            <label>
+              <%= radio_button_tag :allow_no_bite, "false", !game.allow_no_bite?, data: { action: "autosubmit#submit" } %>
+              なし
+            </label>
+          </span>
+        </label>
+        <label>
+          人狼の自襲撃
+          <span>
+            <label>
+              <%= radio_button_tag :allow_self_bite, "true", game.allow_self_bite?, data: { action: "autosubmit#submit" } %>
+              あり
+            </label>
+            <label>
+              <%= radio_button_tag :allow_self_bite, "false", !game.allow_self_bite?, data: { action: "autosubmit#submit" } %>
+              なし
+            </label>
+          </span>
+        </label>
+      </div>
+    <% end %>
+  </div>
+</div>

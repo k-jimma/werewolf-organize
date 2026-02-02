@@ -33,6 +33,9 @@
           <%= render "players_list", players: @players %>
         <% end %>
       </div>
+      <%= turbo_frame_tag "board-role-controls" do %>
+        <%= render "role_controls", registry: @role_registry, game: @game %>
+      <% end %>
     </section>
 
     <section class="board__column board__column--main">
@@ -52,6 +55,9 @@
             death_by_player_and_day: @death_by_player_and_day %>
         <% end %>
       </div>
+      <%= turbo_frame_tag "board-role-registry" do %>
+        <%= render "role_registry", registry: @role_registry %>
+      <% end %>
       <div class="board__panel">
         <h3>全体メモ</h3>
         <%= turbo_frame_tag "global-note" do %>
@@ -63,24 +69,8 @@
       </div>
     </section>
 
-    <section class="board__column board__column--support">
-      <h2>自動サポート</h2>
-      <div class="board__panel">
-        <h3>確白/確黒/グレー</h3>
-        <p>自動一覧</p>
-      </div>
-      <div class="board__panel">
-        <h3>残り縄数</h3>
-        <p>--</p>
-      </div>
-      <div class="board__panel">
-        <h3>進行提示</h3>
-        <p>灰◯人・縄◯本。グレラン推奨</p>
-      </div>
-      <div class="board__panel">
-        <h3>占CO視点</h3>
-        <p>白/黒/グレー一覧（パンダ表記）</p>
-      </div>
-    </section>
+    <%= turbo_frame_tag "board-support" do %>
+      <%= render "support", support: @support %>
+    <% end %>
   </div>
 </main>

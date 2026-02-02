@@ -29,7 +29,28 @@ class ClaimsController < ApplicationController
     end
 
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals) }
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),
+          turbo_stream.update("board-support", partial: "boards/support", locals: { support: board_support_locals })
+        ]
+      end
+      format.html { redirect_to board_path }
+    end
+  end
+
+  def update
+    claim = current_game.claims.find(params[:id])
+    day_number = params[:day_number].presence
+    claim.update!(day_number: day_number)
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),
+          turbo_stream.update("board-support", partial: "boards/support", locals: { support: board_support_locals })
+        ]
+      end
       format.html { redirect_to board_path }
     end
   end

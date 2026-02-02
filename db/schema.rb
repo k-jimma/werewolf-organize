@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_14_000003) do
   create_table "claims", force: :cascade do |t|
     t.integer "game_id", null: false
     t.integer "player_id", null: false
@@ -39,10 +39,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
     t.integer "game_id", null: false
     t.integer "day_id", null: false
     t.integer "event_type", null: false
-    t.integer "player_id", null: false
+    t.integer "player_id"
     t.text "note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "gj", default: false, null: false
     t.index ["day_id"], name: "index_events_on_day_id"
     t.index ["game_id", "event_type"], name: "index_events_on_game_id_and_event_type"
     t.index ["game_id"], name: "index_events_on_game_id"
@@ -56,6 +57,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
     t.integer "current_day_number", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "allow_consecutive_guard", default: false, null: false
+    t.boolean "allow_no_bite", default: false, null: false
+    t.boolean "allow_self_bite", default: false, null: false
     t.index ["user_id"], name: "index_games_on_user_id"
   end
 
@@ -108,9 +112,23 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role_definition_id"
     t.index ["game_id", "number"], name: "index_players_on_game_id_and_number", unique: true
     t.index ["game_id", "position"], name: "index_players_on_game_id_and_position"
     t.index ["game_id"], name: "index_players_on_game_id"
+    t.index ["role_definition_id"], name: "index_players_on_role_definition_id"
+  end
+
+  create_table "role_definitions", force: :cascade do |t|
+    t.integer "game_id", null: false
+    t.string "name", null: false
+    t.string "alignment", null: false
+    t.string "judge_result", null: false
+    t.integer "slots", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "counts_as_wolf", default: false, null: false
+    t.index ["game_id"], name: "index_role_definitions_on_game_id"
   end
 
   create_table "role_settings", force: :cascade do |t|
@@ -165,6 +183,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_13_092751) do
   add_foreign_key "notes", "games"
   add_foreign_key "notes", "players"
   add_foreign_key "players", "games"
+  add_foreign_key "players", "role_definitions"
+  add_foreign_key "role_definitions", "games"
   add_foreign_key "role_settings", "games"
   add_foreign_key "share_tokens", "games"
   add_foreign_key "share_tokens", "layout_templates"

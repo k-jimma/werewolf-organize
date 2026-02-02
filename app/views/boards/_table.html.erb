@@ -19,20 +19,23 @@
           <% else %>
             <%= turbo_frame_tag "event_execution_day_#{day_number}" do %>
               <% event = events_by_day_type[[day_number, "execution"]]&.last %>
-              <div class="board__cell-value"><%= event&.player&.number %>. <%= event&.player&.name %></div>
+              <div class="board__cell-value"><span class="board__cell-text"><%= event&.player&.number %>. <%= event&.player&.name %></span></div>
               <div data-controller="dialog">
                 <button type="button" data-action="dialog#open">選択</button>
-                <dialog data-dialog-target="dialog">
+                <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
                   <div class="board-table__picker">
                     <% players.each do |player| %>
                       <%= button_to board_events_path, method: :post, params: {
                         event_type: "execution",
                         day_number: day_number,
                         player_id: player.id
-                      }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
-                        <%= player.number %>. <%= player.name %>
+                      }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                        <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
                       <% end %>
                     <% end %>
+                  </div>
+                  <div class="board-table__dialog-actions">
+                    <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
                   </div>
                 </dialog>
               </div>
@@ -48,20 +51,34 @@
         <td>
           <%= turbo_frame_tag "event_bite_day_#{day_number}" do %>
             <% event = events_by_day_type[[day_number, "bite"]]&.last %>
-            <div class="board__cell-value"><%= event&.player&.number %>. <%= event&.player&.name %></div>
+            <div class="board__cell-value">
+              <% if event&.gj? %>
+                <span class="board__cell-text">GJ</span>
+              <% else %>
+                <span class="board__cell-text"><%= event&.player&.number %>. <%= event&.player&.name %></span>
+              <% end %>
+            </div>
             <div data-controller="dialog">
               <button type="button" data-action="dialog#open">選択</button>
-              <dialog data-dialog-target="dialog">
+              <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
                 <div class="board-table__picker">
+                  <%= button_to "GJ", board_events_path, method: :post, params: {
+                    event_type: "bite",
+                    day_number: day_number,
+                    gj: 1
+                  }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } %>
                   <% players.each do |player| %>
                     <%= button_to board_events_path, method: :post, params: {
                       event_type: "bite",
                       day_number: day_number,
                       player_id: player.id
-                    }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
-                      <%= player.number %>. <%= player.name %>
+                    }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                      <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
                     <% end %>
                   <% end %>
+                </div>
+                <div class="board-table__dialog-actions">
+                  <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
                 </div>
               </dialog>
             </div>
@@ -97,17 +114,20 @@
                 <div class="board-table__role-actions">
                   <div data-controller="dialog">
                     <button type="button" data-action="dialog#open">+</button>
-                    <dialog data-dialog-target="dialog">
+                    <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
                       <div class="board-table__picker">
                         <% players.each do |player| %>
                           <%= button_to board_claims_path, method: :post, params: {
                             role_type: role[:key],
                             role_setting_id: role[:role_setting_id],
                             player_id: player.id
-                          }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
-                            <%= player.number %>. <%= player.name %>
+                          }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                            <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
                           <% end %>
                         <% end %>
+                      </div>
+                      <div class="board-table__dialog-actions">
+                        <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
                       </div>
                     </dialog>
                   </div>
@@ -142,7 +162,18 @@
           <% end %>
           <td>
             <% if claim %>
-              <span><%= claim.player.number %>. <%= claim.player.name %></span>
+              <span class="board__cell-text"><%= claim.player.number %>. <%= claim.player.name %></span>
+              <%= form_with url: board_claim_path(claim), method: :patch, data: { controller: "autosubmit" } do %>
+                <label>
+                  CO日
+                  <select name="day_number" data-action="autosubmit#submit">
+                    <option value="">未選択</option>
+                    <% day_numbers.each do |day_number| %>
+                      <option value="<%= day_number %>" <%= "selected" if claim.day_number == day_number %>><%= day_number %>日目</option>
+                    <% end %>
+                  </select>
+                </label>
+              <% end %>
             <% else %>
               <span class="board-table__empty">未選択</span>
             <% end %>
@@ -165,7 +196,7 @@
                   <% result = results_by_role_day_actor[[role[:key], role[:role_setting_id], day_number, claim.player_id]]&.last %>
                   <div class="board__cell-value">
                     <% if result %>
-                      <%= result.target_player&.number %>. <%= result.target_player&.name %>
+                      <span class="board__cell-text"><%= result.target_player&.number %>. <%= result.target_player&.name %></span>
                       <% if role[:key] == "custom" %>
                         <% if result.result_text.present? %>
                           <span class="board-table__result"><%= result.result_text %></span>
@@ -186,7 +217,7 @@
                   <div class="board-table__cell-actions">
                     <div data-controller="dialog">
                       <button type="button" data-action="dialog#open">対象選択</button>
-                      <dialog data-dialog-target="dialog">
+                      <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
                         <div class="board-table__picker">
                           <% players.each do |player| %>
                             <%= button_to board_judge_results_path, method: :post, params: {
@@ -197,14 +228,26 @@
                               target_player_id: player.id,
                               result: result&.result,
                               result_text: result&.result_text
-                            }, form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
-                              <%= player.number %>. <%= player.name %>
+                            }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                              <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
                             <% end %>
                           <% end %>
                         </div>
+                        <div class="board-table__dialog-actions">
+                          <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+                        </div>
                       </dialog>
                     </div>
-                    <div class="board-table__result-group">
+                    <% result_count =
+                      if role[:key] == "custom"
+                        role[:results].empty? ? 0 : role[:results].size + 1
+                      elsif role[:results].size > 1
+                        3
+                      else
+                        2
+                      end
+                    %>
+                    <div class="board-table__result-group" data-count="<%= result_count %>">
                       <% if role[:key] == "custom" %>
                         <% if role[:results].empty? %>
                           <span class="board-table__empty">結果なし</span>

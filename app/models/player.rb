@@ -1,5 +1,6 @@
 class Player < ApplicationRecord
   belongs_to :game
+  belongs_to :role_definition, optional: true
 
   has_many :events, dependent: :destroy
   has_many :claims, dependent: :destroy

@@ -42,7 +42,10 @@ class PlayersController < ApplicationController
     players = current_game.players.order(:position)
     render turbo_stream: [
       turbo_stream.update("players-list", partial: "boards/players_list", locals: { players: players }),
-      turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals)
+      turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),
+      turbo_stream.update("board-support", partial: "boards/support", locals: { support: board_support_locals }),
+      turbo_stream.update("board-role-registry", partial: "boards/role_registry", locals: { registry: board_role_registry_locals }),
+      turbo_stream.update("board-role-controls", partial: "boards/role_controls", locals: { registry: board_role_registry_locals, game: current_game })
     ]
   end
 end

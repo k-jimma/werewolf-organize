@@ -7,8 +7,9 @@ class EventsController < ApplicationController
     game.events.where(day: day, event_type: params[:event_type]).delete_all
     event = game.events.new(
       day: day,
-      player_id: params[:player_id],
-      event_type: params[:event_type]
+      player_id: params[:gj].present? ? nil : params[:player_id],
+      event_type: params[:event_type],
+      gj: params[:gj].present?
     )
 
     if event.save
@@ -31,7 +32,10 @@ class EventsController < ApplicationController
 
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals)
+          render turbo_stream: [
+            turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),
+            turbo_stream.update("board-support", partial: "boards/support", locals: { support: board_support_locals })
+          ]
         end
         format.html { redirect_to board_path }
       end
