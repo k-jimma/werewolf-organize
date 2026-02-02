@@ -85,6 +85,13 @@ body {
   min-width: 0;
 }
 
+.board__panel > turbo-frame#board-table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
 .board__row {
   display: flex;
   align-items: center;
@@ -140,7 +147,8 @@ body {
 }
 
 .board-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
