@@ -104,4 +104,51 @@
       <% end %>
     <% end %>
   </div>
+  <div class="board__panel">
+    <h3>霊能者CO視点</h3>
+    <% if support[:medium_views].empty? %>
+      <p class="board-table__empty">霊能者COなし</p>
+    <% else %>
+      <% support[:medium_views].each do |view| %>
+        <div class="board__panel">
+          <strong><%= view[:medium].number %>. <%= view[:medium].name %></strong>
+          <div class="board__row">
+            <div>
+              <span>白</span>
+              <ul class="board__list">
+                <% view[:whites].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:whites].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>黒</span>
+              <ul class="board__list">
+                <% view[:blacks].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:blacks].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>灰</span>
+              <ul class="board__list">
+                <% view[:grays].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:grays].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
 </section>

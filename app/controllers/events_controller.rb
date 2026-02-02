@@ -13,22 +13,7 @@ class EventsController < ApplicationController
     )
 
     if event.save
-      if event.execution?
-        next_day = game.days.find_or_create_by!(number: day_number + 1)
-        medium_claims = game.claims.where(role_type: :medium)
-        medium_claims.find_each do |claim|
-          result = game.judge_results.find_or_initialize_by(
-            day: next_day,
-            judge_type: :medium,
-            actor_player_id: claim.player_id,
-            role_setting_id: claim.role_setting_id
-          )
-          result.target_player_id = event.player_id
-          result.result = nil
-          result.result_text = nil
-          result.save!
-        end
-      end
+      Board::Registration::MediumResults.sync_for_execution(game, event)
 
       respond_to do |format|
         format.turbo_stream do
