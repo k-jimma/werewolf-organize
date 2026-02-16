@@ -1,8 +1,8 @@
 class BoardsController < ApplicationController
   def show
     @game = current_game
-    @players = @game.players.order(:position)
-    @global_note = @game.notes.find_by(kind: :global)
+    @players = @game.players.sort_by(&:position)
+    @global_note = @game.notes.find { |note| note.kind == "global" }
     @day_numbers = board_table_locals[:day_numbers]
     @events_by_day_type = board_table_locals[:events_by_day_type]
     @results_by_role_day_actor = board_table_locals[:results_by_role_day_actor]
@@ -19,8 +19,7 @@ class BoardsController < ApplicationController
     day_number = params[:day_number].to_i
     return redirect_to board_path if day_number < 1
 
-    current_game.update!(current_day_number: day_number)
-    current_game.days.find_or_create_by!(number: day_number)
+    InMemory::Store.instance.set_current_day!(day_number)
 
     respond_to do |format|
       format.turbo_stream do
@@ -34,8 +33,9 @@ class BoardsController < ApplicationController
   end
 
   def update_rules
+    store = InMemory::Store.instance
     game = current_game
-    game.update!(rule_params)
+    store.update_rules!(rule_params)
 
     respond_to do |format|
       format.turbo_stream do
@@ -49,14 +49,8 @@ class BoardsController < ApplicationController
   end
 
   def reset
-    game = current_game
-    game.events.delete_all
-    game.claims.delete_all
-    game.judge_results.delete_all
-    game.notes.delete_all
-    game.days.where.not(number: 1).delete_all
-    game.update!(current_day_number: 1)
-    game.days.find_or_create_by!(number: 1)
+    store = InMemory::Store.instance
+    store.reset_board!
 
     respond_to do |format|
       format.turbo_stream do
@@ -73,6 +67,10 @@ class BoardsController < ApplicationController
   private
 
   def rule_params
-    params.permit(:allow_consecutive_guard, :allow_no_bite, :allow_self_bite)
+    {
+      allow_consecutive_guard: ActiveModel::Type::Boolean.new.cast(params[:allow_consecutive_guard]),
+      allow_no_bite: ActiveModel::Type::Boolean.new.cast(params[:allow_no_bite]),
+      allow_self_bite: ActiveModel::Type::Boolean.new.cast(params[:allow_self_bite])
+    }
   end
 end

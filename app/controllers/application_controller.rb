@@ -7,11 +7,11 @@ class ApplicationController < ActionController::Base
   private
 
   def current_user
-    @current_user ||= User.first_or_create!(token: SecureRandom.hex(16))
+    @current_user ||= InMemory::Store.instance.current_user
   end
 
   def current_game
-    @current_game ||= current_user.games.first_or_create!(title: "Board")
+    @current_game ||= InMemory::Store.instance.current_game
   end
 
   def board_table_locals

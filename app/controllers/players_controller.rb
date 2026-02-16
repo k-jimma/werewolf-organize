@@ -21,7 +21,7 @@ class PlayersController < ApplicationController
   end
 
   def reset
-    current_game.players.delete_all
+    InMemory::Store.instance.clear_players!
     respond_to do |format|
       format.turbo_stream { render_players_update }
       format.html { redirect_to board_path }
@@ -31,15 +31,15 @@ class PlayersController < ApplicationController
   private
 
   def create_player(name)
-    game = current_game
-    next_number = game.players.maximum(:number).to_i + 1
-    next_position = game.players.maximum(:position).to_i + 1
-
-    game.players.create!(name: name, number: next_number, position: next_position)
+    store = InMemory::Store.instance
+    players = current_game.players
+    next_number = players.map(&:number).max.to_i + 1
+    next_position = players.map(&:position).max.to_i + 1
+    store.add_player(name: name, number: next_number, position: next_position)
   end
 
   def render_players_update
-    players = current_game.players.order(:position)
+    players = current_game.players.sort_by(&:position)
     render turbo_stream: [
       turbo_stream.update("players-list", partial: "boards/players_list", locals: { players: players }),
       turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),

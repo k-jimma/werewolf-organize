@@ -16,36 +16,36 @@ module Board
       def sync_for_execution(execution_event)
         return unless execution_event.execution?
 
-        next_day = game.days.find_or_create_by!(number: execution_event.day.number + 1)
-        game.claims.where(role_type: :medium).find_each do |claim|
-          result = game.judge_results.find_or_initialize_by(
-            day: next_day,
-            judge_type: :medium,
+        store = InMemory::Store.instance
+        next_day = store.find_or_create_day(execution_event.day.number + 1)
+        game.claims.select(&:medium?).each do |claim|
+          store.upsert_judge_result(
+            day_number: next_day.number,
+            judge_type: "medium",
+            role_setting_id: claim.role_setting_id,
             actor_player_id: claim.player_id,
-            role_setting_id: claim.role_setting_id
+            target_player_id: execution_event.player_id,
+            result: nil,
+            result_text: nil
           )
-          result.target_player_id = execution_event.player_id
-          result.result = nil
-          result.result_text = nil
-          result.save!
         end
       end
 
       def sync_for_medium_claim(claim)
         return unless claim.medium?
 
-        game.events.execution.includes(:day).find_each do |execution|
-          next_day = game.days.find_or_create_by!(number: execution.day.number + 1)
-          result = game.judge_results.find_or_initialize_by(
-            day: next_day,
-            judge_type: :medium,
+        store = InMemory::Store.instance
+        game.events.select(&:execution?).sort_by(&:created_at).each do |execution|
+          next_day = store.find_or_create_day(execution.day.number + 1)
+          store.upsert_judge_result(
+            day_number: next_day.number,
+            judge_type: "medium",
+            role_setting_id: claim.role_setting_id,
             actor_player_id: claim.player_id,
-            role_setting_id: claim.role_setting_id
+            target_player_id: execution.player_id,
+            result: nil,
+            result_text: nil
           )
-          result.target_player_id = execution.player_id
-          result.result = nil
-          result.result_text = nil
-          result.save!
         end
       end
 

@@ -1,15 +1,14 @@
 class RoleSettingsController < ApplicationController
   def create
+    store = InMemory::Store.instance
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
 
-    current_game.role_settings.create!(
-      role_type: "custom",
+    store.create_role_setting!(
       name: name,
       result_options: is_group ? [] : options,
-      is_group: is_group,
-      slots: 0
+      is_group: is_group
     )
 
     respond_to do |format|
@@ -24,12 +23,13 @@ class RoleSettingsController < ApplicationController
   end
 
   def update
-    role_setting = current_game.role_settings.find(params[:id])
+    store = InMemory::Store.instance
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
 
-    role_setting.update!(
+    store.update_role_setting!(
+      id: params[:id],
       name: name,
       result_options: is_group ? [] : options,
       is_group: is_group
@@ -47,7 +47,7 @@ class RoleSettingsController < ApplicationController
   end
 
   def destroy
-    current_game.role_settings.find(params[:id]).destroy!
+    InMemory::Store.instance.destroy_role_setting!(params[:id])
 
     respond_to do |format|
       format.turbo_stream do

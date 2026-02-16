@@ -10,7 +10,7 @@ module Board
       end
 
       def build
-        roles = game.role_definitions.order(:created_at)
+        roles = game.role_definitions.sort_by(&:created_at)
 
         {
           roles: roles

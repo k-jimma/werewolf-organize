@@ -1,18 +1,16 @@
 class ClaimsController < ApplicationController
   def create
-    game = current_game
-    player_id = params[:player_id]
-
-    game.claims.where(player_id: player_id).delete_all
-    claim = game.claims.create!(
+    store = InMemory::Store.instance
+    player_id = params[:player_id].to_i
+    claim = store.upsert_claim(
       player_id: player_id,
       role_type: params[:role_type],
-      role_setting_id: params[:role_setting_id].presence,
-      day_number: params[:day_number].presence,
+      role_setting_id: params[:role_setting_id].presence&.to_i,
+      day_number: params[:day_number].presence&.to_i,
       memo: params[:memo].presence
     )
 
-    Board::Registration::MediumResults.sync_for_medium_claim(game, claim)
+    Board::Registration::MediumResults.sync_for_medium_claim(current_game, claim)
 
     respond_to do |format|
       format.turbo_stream do
@@ -26,9 +24,8 @@ class ClaimsController < ApplicationController
   end
 
   def update
-    claim = current_game.claims.find(params[:id])
-    day_number = params[:day_number].presence
-    claim.update!(day_number: day_number)
+    day_number = params[:day_number].presence&.to_i
+    InMemory::Store.instance.update_claim_day!(id: params[:id], day_number: day_number)
 
     respond_to do |format|
       format.turbo_stream do

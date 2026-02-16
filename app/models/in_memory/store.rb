@@ -1,0 +1,518 @@
+module InMemory
+  class Entity
+    attr_accessor :id, :created_at, :updated_at
+
+    def initialize(store:, **attrs)
+      @store = store
+      @id = attrs.delete(:id)
+      @created_at = attrs.delete(:created_at) || Time.current
+      @updated_at = attrs.delete(:updated_at) || Time.current
+      assign(attrs)
+    end
+
+    def to_param
+      id.to_s
+    end
+
+    protected
+
+    attr_reader :store
+
+    def assign(attrs)
+      attrs.each do |key, value|
+        setter = "#{key}="
+        public_send(setter, value) if respond_to?(setter)
+      end
+    end
+  end
+
+  class User < Entity
+    attr_accessor :name, :token
+
+    def games
+      [store.current_game]
+    end
+  end
+
+  class Game < Entity
+    attr_accessor :user_id, :title, :rule_memo, :current_day_number,
+                  :allow_consecutive_guard, :allow_no_bite, :allow_self_bite
+
+    def initialize(store:, **attrs)
+      super(store: store, **attrs)
+      @current_day_number ||= 1
+      @allow_consecutive_guard = !!@allow_consecutive_guard
+      @allow_no_bite = !!@allow_no_bite
+      @allow_self_bite = !!@allow_self_bite
+    end
+
+    def allow_consecutive_guard?
+      !!allow_consecutive_guard
+    end
+
+    def allow_no_bite?
+      !!allow_no_bite
+    end
+
+    def allow_self_bite?
+      !!allow_self_bite
+    end
+
+    def update!(attrs)
+      assign(attrs)
+      @allow_consecutive_guard = !!allow_consecutive_guard
+      @allow_no_bite = !!allow_no_bite
+      @allow_self_bite = !!allow_self_bite
+      self.updated_at = Time.current
+      self
+    end
+
+    def players
+      store.players
+    end
+
+    def days
+      store.days
+    end
+
+    def events
+      store.events
+    end
+
+    def claims
+      store.claims
+    end
+
+    def judge_results
+      store.judge_results
+    end
+
+    def notes
+      store.notes
+    end
+
+    def role_settings
+      store.role_settings
+    end
+
+    def role_definitions
+      store.role_definitions
+    end
+  end
+
+  class Day < Entity
+    attr_accessor :game_id, :number
+  end
+
+  class RoleDefinition < Entity
+    attr_accessor :game_id, :name, :alignment, :judge_result, :slots, :counts_as_wolf
+
+    def initialize(store:, **attrs)
+      super(store: store, **attrs)
+      @slots = @slots.to_i
+      @counts_as_wolf = !!@counts_as_wolf
+    end
+
+    def counts_as_wolf?
+      !!counts_as_wolf
+    end
+  end
+
+  class Player < Entity
+    attr_accessor :game_id, :number, :name, :color, :position, :role_definition_id
+
+    def role_definition
+      store.find_role_definition(role_definition_id)
+    end
+  end
+
+  class Event < Entity
+    attr_accessor :game_id, :day_id, :event_type, :player_id, :note, :gj
+
+    def initialize(store:, **attrs)
+      super(store: store, **attrs)
+      @gj = !!@gj
+    end
+
+    def day
+      store.find_day(day_id)
+    end
+
+    def player
+      store.find_player(player_id)
+    end
+
+    def execution?
+      event_type == "execution"
+    end
+
+    def bite?
+      event_type == "bite"
+    end
+
+    def gj?
+      !!gj
+    end
+  end
+
+  class RoleSetting < Entity
+    attr_accessor :game_id, :role_type, :slots, :name, :result_options, :is_group
+
+    def initialize(store:, **attrs)
+      super(store: store, **attrs)
+      @slots = @slots.to_i
+      @result_options ||= []
+      @is_group = !!@is_group
+    end
+
+    def group?
+      !!is_group
+    end
+  end
+
+  class Claim < Entity
+    attr_accessor :game_id, :player_id, :role_type, :day_number, :memo, :role_setting_id
+
+    def player
+      store.find_player(player_id)
+    end
+
+    def role_setting
+      store.find_role_setting(role_setting_id)
+    end
+
+    def medium?
+      role_type == "medium"
+    end
+  end
+
+  class JudgeResult < Entity
+    attr_accessor :game_id, :day_id, :judge_type, :actor_player_id, :target_player_id,
+                  :result, :role_setting_id, :result_text
+
+    def day
+      store.find_day(day_id)
+    end
+
+    def actor_player
+      store.find_player(actor_player_id)
+    end
+
+    def target_player
+      store.find_player(target_player_id)
+    end
+
+    def role_setting
+      store.find_role_setting(role_setting_id)
+    end
+
+    def seer?
+      judge_type == "seer"
+    end
+
+    def medium?
+      judge_type == "medium"
+    end
+
+    def hunter?
+      judge_type == "hunter"
+    end
+
+    def white?
+      result == "white"
+    end
+
+    def black?
+      result == "black"
+    end
+
+    def gj?
+      result == "gj"
+    end
+  end
+
+  class Note < Entity
+    attr_accessor :game_id, :kind, :player_id, :body
+  end
+
+  class Store
+    NO_CHANGE = Object.new
+
+    class << self
+      def instance
+        @instance ||= new
+      end
+    end
+
+    attr_reader :players, :days, :events, :claims, :judge_results, :notes, :role_settings, :role_definitions
+
+    def initialize
+      reset!
+    end
+
+    def reset!
+      @next_ids = Hash.new(0)
+      @players = []
+      @days = []
+      @events = []
+      @claims = []
+      @judge_results = []
+      @notes = []
+      @role_settings = []
+      @role_definitions = []
+
+      @user = User.new(store: self, id: next_id(:users), token: SecureRandom.hex(16))
+      @game = Game.new(store: self, id: next_id(:games), user_id: @user.id, title: "Board", current_day_number: 1)
+      find_or_create_day(1)
+    end
+
+    def current_user
+      @user
+    end
+
+    def current_game
+      @game
+    end
+
+    def add_player(name:, number:, position:)
+      player = Player.new(
+        store: self,
+        id: next_id(:players),
+        game_id: current_game.id,
+        name: name,
+        number: number,
+        position: position
+      )
+      players << player
+      player
+    end
+
+    def clear_players!
+      player_ids = players.map(&:id)
+      players.clear
+      events.reject! { |event| player_ids.include?(event.player_id) }
+      claims.reject! { |claim| player_ids.include?(claim.player_id) }
+      judge_results.reject! { |jr| player_ids.include?(jr.actor_player_id) || player_ids.include?(jr.target_player_id) }
+      notes.reject! { |note| note.player_id.present? && player_ids.include?(note.player_id) }
+    end
+
+    def set_current_day!(day_number)
+      current_game.update!(current_day_number: day_number)
+      find_or_create_day(day_number)
+    end
+
+    def advance_day!
+      set_current_day!(current_game.current_day_number + 1)
+    end
+
+    def update_rules!(attrs)
+      current_game.update!(attrs)
+    end
+
+    def reset_board!
+      events.clear
+      claims.clear
+      judge_results.clear
+      notes.clear
+      days.select! { |day| day.number == 1 }
+      current_game.update!(current_day_number: 1)
+      find_or_create_day(1)
+    end
+
+    def upsert_event(event_type:, day_number:, player_id:, gj:)
+      day = find_or_create_day(day_number)
+      events.reject! { |event| event.day_id == day.id && event.event_type == event_type }
+
+      event = Event.new(
+        store: self,
+        id: next_id(:events),
+        game_id: current_game.id,
+        day_id: day.id,
+        player_id: player_id,
+        event_type: event_type,
+        gj: gj
+      )
+      events << event
+      event
+    end
+
+    def upsert_claim(player_id:, role_type:, role_setting_id:, day_number:, memo:)
+      claims.reject! { |claim| claim.player_id == player_id }
+
+      claim = Claim.new(
+        store: self,
+        id: next_id(:claims),
+        game_id: current_game.id,
+        player_id: player_id,
+        role_type: role_type,
+        role_setting_id: role_setting_id,
+        day_number: day_number,
+        memo: memo
+      )
+      claims << claim
+      claim
+    end
+
+    def find_claim(id)
+      claims.find { |claim| claim.id == id.to_i }
+    end
+
+    def update_claim_day!(id:, day_number:)
+      claim = find_claim(id)
+      return nil unless claim
+
+      claim.day_number = day_number
+      claim.updated_at = Time.current
+      claim
+    end
+
+    def upsert_judge_result(day_number:, judge_type:, role_setting_id:, actor_player_id:, target_player_id:,
+                            result: NO_CHANGE, result_text: NO_CHANGE)
+      day = find_or_create_day(day_number)
+      existing = judge_results.find do |jr|
+        jr.day_id == day.id &&
+          jr.judge_type == judge_type &&
+          jr.role_setting_id == role_setting_id &&
+          jr.actor_player_id == actor_player_id
+      end
+
+      if existing
+        existing.target_player_id = target_player_id if target_player_id.present?
+        existing.result = result unless result.equal?(NO_CHANGE)
+        existing.result_text = result_text unless result_text.equal?(NO_CHANGE)
+        existing.updated_at = Time.current
+        existing
+      else
+        judge_result = JudgeResult.new(
+          store: self,
+          id: next_id(:judge_results),
+          game_id: current_game.id,
+          day_id: day.id,
+          judge_type: judge_type,
+          role_setting_id: role_setting_id,
+          actor_player_id: actor_player_id,
+          target_player_id: target_player_id,
+          result: result,
+          result_text: result_text
+        )
+        judge_results << judge_result
+        judge_result
+      end
+    end
+
+    def find_or_create_global_note
+      note = notes.find { |item| item.kind == "global" }
+      return note if note
+
+      note = Note.new(
+        store: self,
+        id: next_id(:notes),
+        game_id: current_game.id,
+        kind: "global",
+        body: ""
+      )
+      notes << note
+      note
+    end
+
+    def create_role_setting!(name:, result_options:, is_group:)
+      role_setting = RoleSetting.new(
+        store: self,
+        id: next_id(:role_settings),
+        game_id: current_game.id,
+        role_type: "custom",
+        name: name,
+        result_options: result_options,
+        is_group: is_group,
+        slots: 0
+      )
+      role_settings << role_setting
+      role_setting
+    end
+
+    def find_role_setting(id)
+      return nil if id.blank?
+
+      role_settings.find { |setting| setting.id == id.to_i }
+    end
+
+    def update_role_setting!(id:, name:, result_options:, is_group:)
+      role_setting = find_role_setting(id)
+      return nil unless role_setting
+
+      role_setting.name = name
+      role_setting.result_options = result_options
+      role_setting.is_group = is_group
+      role_setting.updated_at = Time.current
+      role_setting
+    end
+
+    def destroy_role_setting!(id)
+      role_setting = find_role_setting(id)
+      return unless role_setting
+
+      role_settings.delete(role_setting)
+      claims.reject! { |claim| claim.role_setting_id == role_setting.id }
+      judge_results.reject! { |jr| jr.role_setting_id == role_setting.id }
+    end
+
+    def create_role_definition!(name:, alignment:, judge_result:, slots:, counts_as_wolf:)
+      role_definition = RoleDefinition.new(
+        store: self,
+        id: next_id(:role_definitions),
+        game_id: current_game.id,
+        name: name,
+        alignment: alignment,
+        judge_result: judge_result,
+        slots: slots.to_i,
+        counts_as_wolf: counts_as_wolf
+      )
+      role_definitions << role_definition
+      role_definition
+    end
+
+    def find_role_definition(id)
+      return nil if id.blank?
+
+      role_definitions.find { |role| role.id == id.to_i }
+    end
+
+    def destroy_role_definition!(id)
+      role = find_role_definition(id)
+      return unless role
+
+      role_definitions.delete(role)
+      players.each do |player|
+        player.role_definition_id = nil if player.role_definition_id == role.id
+      end
+    end
+
+    def find_player(id)
+      return nil if id.blank?
+
+      players.find { |player| player.id == id.to_i }
+    end
+
+    def find_day(id)
+      return nil if id.blank?
+
+      days.find { |day| day.id == id.to_i }
+    end
+
+    def find_or_create_day(number)
+      normalized = number.to_i
+      existing = days.find { |day| day.number == normalized }
+      return existing if existing
+
+      day = Day.new(store: self, id: next_id(:days), game_id: current_game.id, number: normalized)
+      days << day
+      day
+    end
+
+    private
+
+    def next_id(key)
+      @next_ids[key] += 1
+    end
+  end
+end

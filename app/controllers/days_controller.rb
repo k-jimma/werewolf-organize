@@ -1,9 +1,6 @@
 class DaysController < ApplicationController
   def create
-    game = current_game
-    next_day = game.current_day_number + 1
-    game.update!(current_day_number: next_day)
-    game.days.find_or_create_by!(number: next_day)
+    InMemory::Store.instance.advance_day!
 
     respond_to do |format|
       format.turbo_stream do

@@ -9,12 +9,12 @@ module AutoSupport
     end
 
     def build
-      players = game.players.order(:position)
-      events = game.events.includes(:day, :player).order(:created_at)
+      players = game.players.sort_by(&:position)
+      events = game.events.sort_by(&:created_at)
       dead_player_ids = events.select { |event| (event.execution? || event.bite?) && !event.gj? }.map(&:player_id).compact.uniq
-      judge_results = game.judge_results.includes(:actor_player, :target_player).order(:created_at)
+      judge_results = game.judge_results.sort_by(&:created_at)
 
-      claims = game.claims.includes(:player, :role_setting).order(:created_at)
+      claims = game.claims.sort_by(&:created_at)
       co_groups = claims.group_by { |claim| [claim.role_type, claim.role_setting_id] }
       confirmed_white_ids = []
       confirmed_black_ids = []
@@ -39,10 +39,9 @@ module AutoSupport
       result_targets_any.concat(seer_results_any.map(&:target_player_id))
       result_targets_any.concat(medium_results_any.map(&:target_player_id))
 
-      wolf_count = game.role_definitions.where(counts_as_wolf: true).sum(:slots)
+      wolf_count = game.role_definitions.select(&:counts_as_wolf?).sum(&:slots)
       if wolf_count.zero?
-        role_counts = game.role_definitions.group(:alignment).sum(:slots)
-        wolf_count = role_counts["wolf"].to_i
+        wolf_count = game.role_definitions.select { |role| role.alignment == "wolf" }.sum(&:slots).to_i
       end
 
       role_actor_ids = {
@@ -152,7 +151,7 @@ module AutoSupport
       result_targets_any = (result_targets_any + confirmed_white_ids + confirmed_black_ids).uniq
       alive_players = players.reject { |player| dead_player_ids.include?(player.id) }
 
-      seer_claims = game.claims.where(role_type: :seer).includes(:player).order(:created_at)
+      seer_claims = claims.select { |claim| claim.role_type == "seer" }
       seer_views = seer_claims.map do |claim|
         seer_results = judge_results.select do |result|
           result.seer? && result.actor_player_id == claim.player_id && result.target_player_id.present?
@@ -174,7 +173,7 @@ module AutoSupport
         }
       end
 
-      medium_claims = game.claims.where(role_type: :medium).includes(:player).order(:created_at)
+      medium_claims = claims.select { |claim| claim.role_type == "medium" }
       medium_views = medium_claims.map do |claim|
         medium_results = judge_results.select do |result|
           result.medium? && result.actor_player_id == claim.player_id && result.target_player_id.present?
