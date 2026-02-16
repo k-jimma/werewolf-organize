@@ -1,0 +1,367 @@
+<table class="board-table">
+  <thead>
+    <tr>
+      <th></th>
+      <th>CO</th>
+      <% day_numbers.each do |day_number| %>
+        <th><%= day_number %>日目</th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>吊り</th>
+      <td class="board-table__empty"></td>
+      <% day_numbers.each do |day_number| %>
+        <td>
+          <% if day_number.zero? %>
+            <span class="board-table__empty">-</span>
+          <% else %>
+            <%= turbo_frame_tag "event_execution_day_#{day_number}" do %>
+              <% event = events_by_day_type[[day_number, "execution"]]&.last %>
+              <div class="board__cell-value"><span class="board__cell-text"><%= event&.player&.number %>. <%= event&.player&.name %></span></div>
+              <div data-controller="dialog">
+                <button type="button" data-action="dialog#open">選択</button>
+                <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
+                  <div class="board-table__picker">
+                    <% players.each do |player| %>
+                      <%= button_to board_events_path, method: :post, params: {
+                        event_type: "execution",
+                        day_number: day_number,
+                        player_id: player.id
+                      }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                        <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
+                      <% end %>
+                    <% end %>
+                  </div>
+                  <div class="board-table__dialog-actions">
+                    <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+                  </div>
+                </dialog>
+              </div>
+            <% end %>
+          <% end %>
+        </td>
+      <% end %>
+    </tr>
+    <tr>
+      <th>噛み</th>
+      <td class="board-table__empty"></td>
+      <% day_numbers.each do |day_number| %>
+        <td>
+          <%= turbo_frame_tag "event_bite_day_#{day_number}" do %>
+            <% event = events_by_day_type[[day_number, "bite"]]&.last %>
+            <div class="board__cell-value">
+              <% if event&.gj? %>
+                <span class="board__cell-text">GJ</span>
+              <% else %>
+                <span class="board__cell-text"><%= event&.player&.number %>. <%= event&.player&.name %></span>
+              <% end %>
+            </div>
+            <div data-controller="dialog">
+              <button type="button" data-action="dialog#open">選択</button>
+              <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
+                <div class="board-table__picker">
+                  <%= button_to "GJ", board_events_path, method: :post, params: {
+                    event_type: "bite",
+                    day_number: day_number,
+                    gj: 1
+                  }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } %>
+                  <% players.each do |player| %>
+                    <%= button_to board_events_path, method: :post, params: {
+                      event_type: "bite",
+                      day_number: day_number,
+                      player_id: player.id
+                    }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                      <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
+                    <% end %>
+                  <% end %>
+                </div>
+                <div class="board-table__dialog-actions">
+                  <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+                </div>
+              </dialog>
+            </div>
+          <% end %>
+        </td>
+      <% end %>
+    </tr>
+    <% roles = [
+      { key: "seer", label: "占い師", results: %w[white black] },
+      { key: "medium", label: "霊能者", results: %w[white black] },
+      { key: "hunter", label: "騎士", results: %w[gj] }
+    ] %>
+    <% custom_roles = role_settings.map do |setting|
+         {
+           key: "custom",
+           label: setting.name,
+           results: setting.result_options,
+           role_setting_id: setting.id,
+           is_group: setting.is_group
+         }
+       end %>
+    <% roles += custom_roles %>
+    <% roles.each do |role| %>
+      <% claims = role[:key] == "custom" ? (claims_by_role_setting[role[:role_setting_id]] || []) : (claims_by_role[role[:key]] || []) %>
+      <% row_count = [claims.size, 1].max %>
+      <% row_count.times do |row_index| %>
+        <% claim = claims[row_index] %>
+        <tr>
+          <% if row_index.zero? %>
+            <th rowspan="<%= row_count %>">
+              <div class="board-table__role">
+                <span><%= role[:label] %></span>
+                <div class="board-table__role-actions">
+                  <div data-controller="dialog">
+                    <button type="button" data-action="dialog#open">+</button>
+                    <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
+                      <div class="board-table__picker">
+                        <% players.each do |player| %>
+                          <%= button_to board_claims_path, method: :post, params: {
+                            role_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            player_id: player.id
+                          }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                            <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
+                          <% end %>
+                        <% end %>
+                      </div>
+                      <div class="board-table__dialog-actions">
+                        <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+                      </div>
+                    </dialog>
+                  </div>
+                  <% if role[:key] == "custom" %>
+                    <div data-controller="dialog">
+                      <button type="button" data-action="dialog#open">編集</button>
+                      <dialog data-dialog-target="dialog">
+                        <%= form_with url: board_role_setting_path(role[:role_setting_id]), method: :patch, data: { controller: "autosubmit", action: "turbo:submit-end->dialog#close" } do %>
+                          <div class="board-table__form">
+                            <label>
+                              役職名
+                              <input type="text" name="name" value="<%= role[:label] %>" required />
+                            </label>
+                            <label>
+                              結果内容（改行で複数）
+                              <textarea name="result_options" rows="4"><%= role[:results].join("\n") %></textarea>
+                            </label>
+                            <label class="board-table__checkbox">
+                              <input type="checkbox" name="is_group" <%= "checked" if role[:is_group] %> />
+                              グループ化
+                            </label>
+                            <button type="submit">更新</button>
+                          </div>
+                        <% end %>
+                      </dialog>
+                    </div>
+                    <%= button_to "削除", board_role_setting_path(role[:role_setting_id]), method: :delete, form: { data: { turbo_confirm: "この役職を削除しますか？" } } %>
+                  <% end %>
+                </div>
+              </div>
+            </th>
+          <% end %>
+          <td>
+            <% if claim %>
+              <span class="board__cell-text"><%= claim.player.number %>. <%= claim.player.name %></span>
+              <%= form_with url: board_claim_path(claim), method: :patch, data: { controller: "autosubmit" } do %>
+                <label>
+                  CO日
+                  <select name="day_number" data-action="autosubmit#submit">
+                    <option value="">未選択</option>
+                    <% day_numbers.each do |day_number| %>
+                      <option value="<%= day_number %>" <%= "selected" if claim.day_number == day_number %>><%= day_number %>日目</option>
+                    <% end %>
+                  </select>
+                </label>
+              <% end %>
+            <% else %>
+              <span class="board-table__empty">未選択</span>
+            <% end %>
+          </td>
+          <% day_numbers.each do |day_number| %>
+            <td>
+              <% if day_number.zero? %>
+                <span class="board-table__empty">-</span>
+              <% elsif claim.nil? %>
+                <span class="board-table__empty">-</span>
+              <% elsif role[:is_group] %>
+                <span class="board-table__empty">-</span>
+              <% elsif %w[medium hunter].include?(role[:key]) && day_number == 1 %>
+                <span class="board-table__empty">-</span>
+              <% else %>
+                <% death_event = death_by_player_and_day[[claim.player_id, day_number - 1]] %>
+                <% if death_event %>
+                  <span class="board-table__dead"><%= death_event.execution? ? "吊り" : "噛み" %></span>
+                <% else %>
+                  <% result = results_by_role_day_actor[[role[:key], role[:role_setting_id], day_number, claim.player_id]]&.last %>
+                  <div class="board__cell-value">
+                    <% if result %>
+                      <span class="board__cell-text"><%= result.target_player&.number %>. <%= result.target_player&.name %></span>
+                      <% if role[:key] == "custom" %>
+                        <% if result.result_text.present? %>
+                          <span class="board-table__result"><%= result.result_text %></span>
+                        <% else %>
+                          <span class="board-table__empty">未選択</span>
+                        <% end %>
+                      <% elsif result.result.present? %>
+                        <span class="board-table__result">
+                          <%= result.white? ? "⚪️" : result.black? ? "⚫️" : "GJ" %>
+                        </span>
+                      <% else %>
+                        <span class="board-table__empty">未選択</span>
+                      <% end %>
+                    <% else %>
+                      <span class="board-table__empty">未選択</span>
+                    <% end %>
+                  </div>
+                  <div class="board-table__cell-actions">
+                    <div data-controller="dialog">
+                      <button type="button" data-action="dialog#open">対象選択</button>
+                      <dialog data-dialog-target="dialog" class="board-table__dialog board-table__dialog--picker">
+                        <div class="board-table__picker">
+                          <% players.each do |player| %>
+                            <%= button_to board_judge_results_path, method: :post, params: {
+                              judge_type: role[:key],
+                              role_setting_id: role[:role_setting_id],
+                              day_number: day_number,
+                              actor_player_id: claim.player_id,
+                              target_player_id: player.id,
+                              result: result&.result,
+                              result_text: result&.result_text
+                            }, class: "board-table__picker-card", form: { data: { action: "turbo:submit-end->dialog#close" } } do %>
+                              <span class="board-table__picker-card-text"><%= player.number %>. <%= player.name %></span>
+                            <% end %>
+                          <% end %>
+                        </div>
+                        <div class="board-table__dialog-actions">
+                          <button type="button" data-action="dialog#close" class="board-table__dialog-cancel">キャンセル</button>
+                        </div>
+                      </dialog>
+                    </div>
+                    <% result_count =
+                      if role[:key] == "custom"
+                        role[:results].empty? ? 0 : role[:results].size + 1
+                      elsif role[:results].size > 1
+                        3
+                      else
+                        2
+                      end
+                    %>
+                    <div class="board-table__result-group" data-count="<%= result_count %>">
+                      <% if role[:key] == "custom" %>
+                        <% if role[:results].empty? %>
+                          <span class="board-table__empty">結果なし</span>
+                        <% elsif result&.target_player_id.present? %>
+                          <% role[:results].each do |option| %>
+                            <%= button_to option, board_judge_results_path, method: :post, params: {
+                              judge_type: role[:key],
+                              role_setting_id: role[:role_setting_id],
+                              day_number: day_number,
+                              actor_player_id: claim.player_id,
+                              target_player_id: result.target_player_id,
+                              result_text: option
+                            }, class: ["board-table__result-button", ("is-active" if result.result_text == option)].compact.join(" ") %>
+                          <% end %>
+                          <%= button_to "未選択", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result_text: ""
+                          }, class: ["board-table__result-button", ("is-active" if result.result_text.blank?)].compact.join(" ") %>
+                        <% else %>
+                          <span class="board-table__empty">結果選択は対象選択後</span>
+                        <% end %>
+                      <% elsif role[:results].size > 1 %>
+                        <% if result&.target_player_id.present? %>
+                          <%= button_to "⚪️", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "white"
+                          }, class: ["board-table__result-button", ("is-active" if result.white?)].compact.join(" ") %>
+                          <%= button_to "⚫️", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "black"
+                          }, class: ["board-table__result-button", ("is-active" if result.black?)].compact.join(" ") %>
+                          <%= button_to "未選択", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: ""
+                          }, class: ["board-table__result-button", ("is-active" if result.result.blank?)].compact.join(" ") %>
+                        <% else %>
+                          <span class="board-table__empty">結果選択は対象選択後</span>
+                        <% end %>
+                      <% else %>
+                        <% if result&.target_player_id.present? %>
+                          <%= button_to "GJ", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: "gj"
+                          }, class: ["board-table__result-button", ("is-active" if result.gj?)].compact.join(" ") %>
+                          <%= button_to "未選択", board_judge_results_path, method: :post, params: {
+                            judge_type: role[:key],
+                            role_setting_id: role[:role_setting_id],
+                            day_number: day_number,
+                            actor_player_id: claim.player_id,
+                            target_player_id: result.target_player_id,
+                            result: ""
+                          }, class: ["board-table__result-button", ("is-active" if result.result.blank?)].compact.join(" ") %>
+                        <% else %>
+                          <span class="board-table__empty">結果選択は対象選択後</span>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    <% end %>
+    <tr>
+      <th>
+        <div class="board-table__role">
+          <span>任意役職</span>
+          <div data-controller="dialog">
+            <button type="button" data-action="dialog#open">追加</button>
+            <dialog data-dialog-target="dialog">
+              <%= form_with url: board_role_settings_path, method: :post, data: { controller: "autosubmit", action: "turbo:submit-end->dialog#close" } do %>
+                <div class="board-table__form">
+                  <label>
+                    役職名
+                    <input type="text" name="name" required />
+                  </label>
+                  <label>
+                    結果内容（改行で複数）
+                    <textarea name="result_options" rows="4"></textarea>
+                  </label>
+                  <label class="board-table__checkbox">
+                    <input type="checkbox" name="is_group" />
+                    グループ化
+                  </label>
+                  <button type="submit">追加</button>
+                </div>
+              <% end %>
+            </dialog>
+          </div>
+        </div>
+      </th>
+      <td colspan="<%= day_numbers.size + 1 %>" class="board-table__empty">追加した役職がここに表示されます</td>
+    </tr>
+  </tbody>
+</table>

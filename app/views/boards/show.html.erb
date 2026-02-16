@@ -1,0 +1,92 @@
+<main class="board">
+  <header class="board__header">
+    <h1>盤面整理</h1>
+    <div class="board__header-actions">
+      <div data-controller="dialog">
+        <button type="button" data-action="dialog#open">配信用ビュー表示</button>
+        <dialog data-dialog-target="dialog" class="board-table__dialog">
+          <p>配信用ビューは現在準備中です。</p>
+          <div class="board-table__dialog-actions">
+            <button type="button" data-action="dialog#close">閉じる</button>
+          </div>
+        </dialog>
+      </div>
+      <div data-controller="dialog">
+        <button type="button" data-action="dialog#open">レイアウト編集</button>
+        <dialog data-dialog-target="dialog" class="board-table__dialog">
+          <p>レイアウト編集は現在準備中です。</p>
+          <div class="board-table__dialog-actions">
+            <button type="button" data-action="dialog#close">閉じる</button>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </header>
+
+  <div class="board__columns">
+    <section class="board__column board__column--players">
+      <h2>プレイヤー管理</h2>
+      <div class="board__panel">
+        <%= form_with url: bulk_board_players_path, method: :post do %>
+          <label>
+            一括追加
+            <textarea name="names" rows="6" placeholder="改行で複数入力"></textarea>
+          </label>
+          <button type="submit">一括追加</button>
+        <% end %>
+      </div>
+      <div class="board__panel">
+        <%= form_with url: board_players_path, method: :post do %>
+          <label>
+            個別追加
+            <input type="text" name="name" placeholder="プレイヤー名" />
+          </label>
+          <button type="submit">追加</button>
+        <% end %>
+      </div>
+      <div class="board__panel">
+        <%= turbo_frame_tag "players-list" do %>
+          <%= render "players_list", players: @players %>
+        <% end %>
+      </div>
+      <%= turbo_frame_tag "board-role-controls" do %>
+        <%= render "role_controls", registry: @role_registry, game: @game %>
+      <% end %>
+    </section>
+
+    <section class="board__column board__column--main">
+      <h2>盤面登録</h2>
+      <div class="board__panel">
+        <%= turbo_frame_tag "board-table" do %>
+          <%= render "table",
+            game: @game,
+            players: @players,
+            day_numbers: @day_numbers,
+            events_by_day_type: @events_by_day_type,
+            results_by_role_day_actor: @results_by_role_day_actor,
+            claims_by_role: @claims_by_role,
+            claims_by_role_setting: @claims_by_role_setting,
+            role_settings: @role_settings,
+            execution_by_day: @execution_by_day,
+            death_by_player_and_day: @death_by_player_and_day %>
+        <% end %>
+      </div>
+      <%= turbo_frame_tag "board-role-registry" do %>
+        <%= render "role_registry", registry: @role_registry %>
+      <% end %>
+      <div class="board__panel">
+        <h3>全体メモ</h3>
+        <%= turbo_frame_tag "global-note" do %>
+          <%= render "global_note", note: @global_note %>
+        <% end %>
+      </div>
+      <div class="board__panel">
+        <%= button_to "盤面情報リセット", reset_board_path, method: :post %>
+      </div>
+    </section>
+
+    <%= turbo_frame_tag "board-support" do %>
+      <%= render "support", support: @support %>
+    <% end %>
+  </div>
+</main>

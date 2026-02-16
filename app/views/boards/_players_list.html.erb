@@ -1,0 +1,9 @@
+<div class="board__panel">
+  <h3>プレイヤー一覧</h3>
+  <ul class="board__list board__list--players">
+    <% players.each do |player| %>
+      <li class="board__list-item"><%= player.number %>. <%= player.name.presence || "Player" %></li>
+    <% end %>
+  </ul>
+  <%= button_to "プレイヤー一覧リセット", reset_board_players_path, method: :delete %>
+</div>

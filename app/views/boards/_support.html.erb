@@ -1,0 +1,154 @@
+<section class="board__column board__column--support">
+  <h2>自動サポート</h2>
+  <div class="board__panel">
+    <h3>確白/確黒/グレー</h3>
+    <div class="board__row">
+      <div>
+        <strong>確白</strong>
+        <ul class="board__list">
+          <% support[:confirmed_white].select { |player| support[:alive_players].include?(player) }.each do |player| %>
+            <li><%= player.number %>. <%= player.name %></li>
+          <% end %>
+          <% if support[:confirmed_white].select { |player| support[:alive_players].include?(player) }.empty? %>
+            <li class="board-table__empty">該当なし</li>
+          <% end %>
+        </ul>
+      </div>
+      <div>
+        <strong>確黒</strong>
+        <ul class="board__list">
+          <% support[:confirmed_black].select { |player| support[:alive_players].include?(player) }.each do |player| %>
+            <li><%= player.number %>. <%= player.name %></li>
+          <% end %>
+          <% if support[:confirmed_black].select { |player| support[:alive_players].include?(player) }.empty? %>
+            <li class="board-table__empty">該当なし</li>
+          <% end %>
+        </ul>
+      </div>
+      <div>
+        <strong>グレー</strong>
+        <ul class="board__list">
+          <% support[:grays].select { |player| support[:alive_players].include?(player) }.each do |player| %>
+            <li><%= player.number %>. <%= player.name %></li>
+          <% end %>
+          <% if support[:grays].select { |player| support[:alive_players].include?(player) }.empty? %>
+            <li class="board-table__empty">該当なし</li>
+          <% end %>
+        </ul>
+      </div>
+      <div>
+        <strong>完グレー</strong>
+        <ul class="board__list">
+          <% support[:complete_grays].select { |player| support[:alive_players].include?(player) }.each do |player| %>
+            <li><%= player.number %>. <%= player.name %></li>
+          <% end %>
+          <% if support[:complete_grays].select { |player| support[:alive_players].include?(player) }.empty? %>
+            <li class="board-table__empty">該当なし</li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="board__panel">
+    <h3>残り縄数</h3>
+    <p><%= support[:remaining_ropes] %></p>
+  </div>
+  <div class="board__panel">
+    <h3>進行提示</h3>
+    <p>灰<%= support[:grays].size %>人・縄<%= support[:remaining_ropes] %>本。<%= support[:grays].size > support[:remaining_ropes] ? "グレラン推奨" : "精査推奨" %></p>
+  </div>
+  <div class="board__panel">
+    <h3>占CO視点</h3>
+    <% if support[:seer_views].empty? %>
+      <p class="board-table__empty">占COなし</p>
+    <% else %>
+      <% support[:seer_views].each do |view| %>
+        <div class="board__panel">
+          <strong><%= view[:seer].number %>. <%= view[:seer].name %></strong>
+          <div class="board__row">
+            <div>
+              <span>白</span>
+              <ul class="board__list">
+                <% view[:whites].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:whites].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>黒</span>
+              <ul class="board__list">
+                <% view[:blacks].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:blacks].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>灰</span>
+              <ul class="board__list">
+                <% view[:grays].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:grays].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="board__panel">
+    <h3>霊能者CO視点</h3>
+    <% if support[:medium_views].empty? %>
+      <p class="board-table__empty">霊能者COなし</p>
+    <% else %>
+      <% support[:medium_views].each do |view| %>
+        <div class="board__panel">
+          <strong><%= view[:medium].number %>. <%= view[:medium].name %></strong>
+          <div class="board__row">
+            <div>
+              <span>白</span>
+              <ul class="board__list">
+                <% view[:whites].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:whites].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>黒</span>
+              <ul class="board__list">
+                <% view[:blacks].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:blacks].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+            <div>
+              <span>灰</span>
+              <ul class="board__list">
+                <% view[:grays].each do |player| %>
+                  <li><%= player.number %>. <%= player.name %></li>
+                <% end %>
+                <% if view[:grays].empty? %>
+                  <li class="board-table__empty">該当なし</li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

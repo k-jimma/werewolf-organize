@@ -10,5 +10,29 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "boards#show"
+
+  resource :board, only: [ :show ] do
+    patch :day, to: "boards#update_day"
+    patch :rules, to: "boards#update_rules"
+    post :reset, to: "boards#reset"
+
+    resources :layouts, only: [ :index, :show ]
+    resources :players, only: [ :create ] do
+      collection do
+        post :bulk
+        delete :reset
+      end
+    end
+    resources :days, only: [ :create ]
+    resources :events, only: [ :create ]
+    resources :claims, only: [ :create, :update ]
+    resources :judge_results, only: [ :create ]
+    resources :role_settings, only: [ :create, :update, :destroy ]
+    resources :role_definitions, only: [ :create, :destroy ]
+    resource :note, only: [ :update ]
+  end
+
+  get "/v/:token", to: "views#show", as: :view
+  get "/v/:token/edit", to: "views#edit", as: :edit_view
 end

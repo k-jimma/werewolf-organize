@@ -1,0 +1,29 @@
+class JudgeResultsController < ApplicationController
+  def create
+    store = InMemory::Store.instance
+    day_number = params[:day_number].to_i
+    judge_result = store.upsert_judge_result(
+      day_number: day_number,
+      judge_type: params[:judge_type],
+      role_setting_id: params[:role_setting_id].presence&.to_i,
+      actor_player_id: params[:actor_player_id].to_i,
+      target_player_id: params[:target_player_id].presence&.to_i,
+      result: params.key?(:result) ? params[:result].presence : InMemory::Store::NO_CHANGE,
+      result_text: params.key?(:result_text) ? params[:result_text].presence : InMemory::Store::NO_CHANGE
+    )
+
+    if judge_result.target_player_id.present?
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals),
+            turbo_stream.update("board-support", partial: "boards/support", locals: { support: board_support_locals })
+          ]
+        end
+        format.html { redirect_to board_path }
+      end
+    else
+      redirect_to board_path
+    end
+  end
+end

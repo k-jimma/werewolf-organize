@@ -1,0 +1,22 @@
+<div class="board__panel board__panel--role-registry">
+  <h3>役職設定</h3>
+  <% alignment_labels = { "villager" => "村陣営", "wolf" => "狼陣営", "other" => "第三陣営" } %>
+  <% judge_labels = { "white" => "白", "black" => "黒", "unknown" => "不定" } %>
+  <% if registry[:roles].empty? %>
+    <p class="board-table__empty">登録された役職はありません</p>
+  <% else %>
+    <div class="board__role-registry">
+      <% registry[:roles].each do |role| %>
+        <div class="board__panel">
+          <strong><%= role.name %></strong>
+          <div class="board__role-meta">
+            <span>陣営: <%= alignment_labels[role.alignment] %></span>
+            <span>判定: <%= judge_labels[role.judge_result] %></span>
+            <span>人数: <%= role.slots %></span>
+          </div>
+          <%= button_to "削除", board_role_definition_path(role), method: :delete, form: { data: { turbo_confirm: "この役職を削除しますか？" } } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
