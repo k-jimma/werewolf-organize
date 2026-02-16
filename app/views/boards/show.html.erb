@@ -2,8 +2,24 @@
   <header class="board__header">
     <h1>盤面整理</h1>
     <div class="board__header-actions">
-      <button type="button">配信用ビュー表示</button>
-      <button type="button">レイアウト編集</button>
+      <div data-controller="dialog">
+        <button type="button" data-action="dialog#open">配信用ビュー表示</button>
+        <dialog data-dialog-target="dialog" class="board-table__dialog">
+          <p>配信用ビューは現在準備中です。</p>
+          <div class="board-table__dialog-actions">
+            <button type="button" data-action="dialog#close">閉じる</button>
+          </div>
+        </dialog>
+      </div>
+      <div data-controller="dialog">
+        <button type="button" data-action="dialog#open">レイアウト編集</button>
+        <dialog data-dialog-target="dialog" class="board-table__dialog">
+          <p>レイアウト編集は現在準備中です。</p>
+          <div class="board-table__dialog-actions">
+            <button type="button" data-action="dialog#close">閉じる</button>
+          </div>
+        </dialog>
+      </div>
     </div>
   </header>
 
