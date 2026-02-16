@@ -31,16 +31,16 @@ module Board
           game: game,
           players: players,
           day_numbers: day_numbers,
-          events_by_day_type: events.group_by { |event| [event.day&.number, event.event_type] },
+          events_by_day_type: events.group_by { |event| [ event.day&.number, event.event_type ] },
           results_by_role_day_actor: judge_results.group_by do |result|
-            [result.judge_type, result.role_setting_id, result.day&.number, result.actor_player_id]
+            [ result.judge_type, result.role_setting_id, result.day&.number, result.actor_player_id ]
           end,
           claims_by_role: claims.group_by(&:role_type),
           claims_by_role_setting: claims.select { |claim| claim.role_type == "custom" }.group_by(&:role_setting_id),
           role_settings: role_settings,
           execution_by_day: events.select(&:execution?).index_by { |event| event.day.number },
           death_by_player_and_day: events.select { |event| (event.execution? || event.bite?) && !event.gj? }
-                                            .index_by { |event| [event.player_id, event.day.number] }
+                                            .index_by { |event| [ event.player_id, event.day.number ] }
         }
       end
 

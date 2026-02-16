@@ -30,7 +30,7 @@ module InMemory
     attr_accessor :name, :token
 
     def games
-      [store.current_game]
+      [ store.current_game ]
     end
   end
 

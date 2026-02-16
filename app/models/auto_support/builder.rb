@@ -15,7 +15,7 @@ module AutoSupport
       judge_results = game.judge_results.sort_by(&:created_at)
 
       claims = game.claims.sort_by(&:created_at)
-      co_groups = claims.group_by { |claim| [claim.role_type, claim.role_setting_id] }
+      co_groups = claims.group_by { |claim| [ claim.role_type, claim.role_setting_id ] }
       confirmed_white_ids = []
       confirmed_black_ids = []
 
@@ -23,9 +23,9 @@ module AutoSupport
       has_bite_death = events.any? { |event| event.bite? && !event.gj? }
       has_confirmed_gj = events.any?(&:gj?)
 
-      seer_actor_ids = (co_groups[["seer", nil]] || []).map(&:player_id)
-      medium_actor_ids = (co_groups[["medium", nil]] || []).map(&:player_id)
-      hunter_actor_ids = (co_groups[["hunter", nil]] || []).map(&:player_id)
+      seer_actor_ids = (co_groups[[ "seer", nil ]] || []).map(&:player_id)
+      medium_actor_ids = (co_groups[[ "medium", nil ]] || []).map(&:player_id)
+      hunter_actor_ids = (co_groups[[ "hunter", nil ]] || []).map(&:player_id)
 
       result_targets_any = []
       seer_results_any = judge_results.select do |result|
@@ -110,7 +110,7 @@ module AutoSupport
           view_results = (role_results_by_actor.dig(role, actor_id) || {}).dup
           view_black_ids = (confirmed_black_ids | view_results.select { |_, result| result == "black" }.keys)
           if wolf_count.positive? && view_black_ids.size >= wolf_count
-            inferred_white_ids = players.map(&:id) - view_black_ids - [actor_id]
+            inferred_white_ids = players.map(&:id) - view_black_ids - [ actor_id ]
             inferred_white_ids.each { |player_id| view_results[player_id] = "white" }
           end
           augmented[actor_id] = view_results
@@ -162,9 +162,9 @@ module AutoSupport
         seer_white_ids = seer_latest.values.select(&:white?).map(&:target_player_id).compact.uniq
         seer_black_ids = seer_latest.values.select(&:black?).map(&:target_player_id).compact.uniq
 
-        view_black_ids = seer_black_ids - [claim.player_id]
-        view_white_ids = seer_white_ids - [claim.player_id]
-        view_gray_ids = players.map(&:id) - view_white_ids - view_black_ids - [claim.player_id]
+        view_black_ids = seer_black_ids - [ claim.player_id ]
+        view_white_ids = seer_white_ids - [ claim.player_id ]
+        view_gray_ids = players.map(&:id) - view_white_ids - view_black_ids - [ claim.player_id ]
         {
           seer: claim.player,
           whites: players.select { |player| view_white_ids.include?(player.id) }.sort_by(&:number),
@@ -184,9 +184,9 @@ module AutoSupport
         medium_white_ids = medium_latest.values.select(&:white?).map(&:target_player_id).compact.uniq
         medium_black_ids = medium_latest.values.select(&:black?).map(&:target_player_id).compact.uniq
 
-        view_black_ids = medium_black_ids - [claim.player_id]
-        view_white_ids = medium_white_ids - [claim.player_id]
-        view_gray_ids = players.map(&:id) - view_white_ids - view_black_ids - [claim.player_id]
+        view_black_ids = medium_black_ids - [ claim.player_id ]
+        view_white_ids = medium_white_ids - [ claim.player_id ]
+        view_gray_ids = players.map(&:id) - view_white_ids - view_black_ids - [ claim.player_id ]
         {
           medium: claim.player,
           whites: players.select { |player| view_white_ids.include?(player.id) }.sort_by(&:number),
@@ -200,7 +200,7 @@ module AutoSupport
       confirmed_black = players.select { |player| confirmed_black_ids.include?(player.id) && !co_actor_ids.include?(player.id) }
       grays = players.reject { |player| confirmed_white_ids.include?(player.id) || confirmed_black_ids.include?(player.id) || co_actor_ids.include?(player.id) }
       complete_grays = players.reject { |player| result_targets_any.include?(player.id) || co_actor_ids.include?(player.id) }
-      remaining_ropes = [(alive_players.size - 1) / 2, 0].max
+      remaining_ropes = [ (alive_players.size - 1) / 2, 0 ].max
 
       {
         confirmed_white: confirmed_white,
