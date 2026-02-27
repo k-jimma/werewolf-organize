@@ -296,6 +296,17 @@ module InMemory
       notes.reject! { |note| note.player_id.present? && player_ids.include?(note.player_id) }
     end
 
+    def destroy_player!(id)
+      player = find_player(id)
+      return unless player
+
+      players.delete(player)
+      events.reject! { |event| event.player_id == player.id }
+      claims.reject! { |claim| claim.player_id == player.id }
+      judge_results.reject! { |jr| jr.actor_player_id == player.id || jr.target_player_id == player.id }
+      notes.reject! { |note| note.player_id.present? && note.player_id == player.id }
+    end
+
     def set_current_day!(day_number)
       current_game.update!(current_day_number: day_number)
       find_or_create_day(day_number)

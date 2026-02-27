@@ -27,7 +27,7 @@
     <section class="board__column board__column--players">
       <h2>プレイヤー管理</h2>
       <div class="board__panel">
-        <%= form_with url: bulk_board_players_path, method: :post do %>
+        <%= form_with url: bulk_board_players_path, method: :post, data: { turbo_confirm: "入力されたプレイヤーを一括追加します。よろしいですか？" } do %>
           <label>
             一括追加
             <textarea name="names" rows="6" placeholder="改行で複数入力"></textarea>

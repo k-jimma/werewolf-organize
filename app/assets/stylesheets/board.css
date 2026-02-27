@@ -117,9 +117,24 @@ body {
   border-radius: 10px;
   padding: 6px 10px;
   color: var(--ink-700);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.board__list-item-name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.board__list-item form {
+  overflow: hidden;
+  margin: 0;
+  flex: 0 0 auto;
 }
 
 .board__role-registry {
