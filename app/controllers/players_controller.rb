@@ -28,6 +28,16 @@ class PlayersController < ApplicationController
     end
   end
 
+  def destroy
+    player = InMemory::Store.instance.find_player(params[:id])
+    InMemory::Store.instance.destroy_player!(params[:id]) if player
+
+    respond_to do |format|
+      format.turbo_stream { render_players_update }
+      format.html { redirect_to board_path }
+    end
+  end
+
   private
 
   def create_player(name)

@@ -18,7 +18,7 @@ Rails.application.routes.draw do
     post :reset, to: "boards#reset"
 
     resources :layouts, only: [ :index, :show ]
-    resources :players, only: [ :create ] do
+    resources :players, only: [ :create, :destroy ] do
       collection do
         post :bulk
         delete :reset
