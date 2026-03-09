@@ -1,10 +1,13 @@
 class RoleDefinitionsController < ApplicationController
   def create
+    slots = current_store.parse_non_negative_integer(params[:slots])
+    return redirect_to board_path if slots.nil?
+
     current_store.create_role_definition!(
       name: params[:name].to_s.strip,
       alignment: params[:alignment],
       judge_result: params[:judge_result],
-      slots: params[:slots].to_i,
+      slots: slots,
       counts_as_wolf: params[:counts_as_wolf].present?
     )
 
@@ -21,7 +24,10 @@ class RoleDefinitionsController < ApplicationController
   end
 
   def destroy
-    current_store.destroy_role_definition!(params[:id])
+    role_definition_id = current_store.parse_entity_id(params[:id])
+    return redirect_to board_path if role_definition_id.nil? || current_store.find_role_definition(role_definition_id).nil?
+
+    current_store.destroy_role_definition!(role_definition_id)
 
     respond_to do |format|
       format.turbo_stream do

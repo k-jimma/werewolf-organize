@@ -1,11 +1,15 @@
 class EventsController < ApplicationController
   def create
     store = current_store
-    day_number = params[:day_number].to_i
+    day_number = store.parse_day_number(params[:day_number])
+    player_id = params[:gj].present? ? nil : store.parse_entity_id(params[:player_id])
+    return redirect_to board_path if day_number.nil?
+    return redirect_to board_path unless store.valid_event_player_reference?(player_id, params[:gj].present?)
+
     event = store.upsert_event(
       event_type: params[:event_type],
       day_number: day_number,
-      player_id: params[:gj].present? ? nil : params[:player_id].to_i,
+      player_id: player_id,
       gj: params[:gj].present?
     )
     Board::Registration::MediumResults.sync_for_execution(current_game, event, store: store)
