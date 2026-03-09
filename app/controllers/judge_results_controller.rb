@@ -3,13 +3,14 @@ class JudgeResultsController < ApplicationController
     store = current_store
     day_number = store.parse_day_number(params[:day_number])
     judge_type = params[:judge_type].to_s
-    role_setting_id = params[:role_setting_id].presence&.to_i
+    role_setting_id = store.parse_optional_entity_id(params[:role_setting_id])
     actor_player_id = store.parse_entity_id(params[:actor_player_id])
     target_player_id = store.parse_entity_id(params[:target_player_id])
     result = params.key?(:result) ? params[:result].presence : InMemory::Store::NO_CHANGE
     result_text = params.key?(:result_text) ? params[:result_text].presence : InMemory::Store::NO_CHANGE
 
     return redirect_to board_path if day_number.nil?
+    return redirect_to board_path if params[:role_setting_id].present? && role_setting_id.nil?
     return redirect_to board_path if actor_player_id.nil? || store.find_player(actor_player_id).nil?
     return redirect_to board_path if target_player_id.nil? || store.find_player(target_player_id).nil?
     return redirect_to board_path unless store.valid_judge_type?(judge_type)

@@ -1,10 +1,13 @@
 class RoleDefinitionsController < ApplicationController
   def create
+    slots = current_store.parse_non_negative_integer(params[:slots])
+    return redirect_to board_path if slots.nil?
+
     current_store.create_role_definition!(
       name: params[:name].to_s.strip,
       alignment: params[:alignment],
       judge_result: params[:judge_result],
-      slots: params[:slots].to_i,
+      slots: slots,
       counts_as_wolf: params[:counts_as_wolf].present?
     )
 

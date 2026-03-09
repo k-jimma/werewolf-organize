@@ -4,9 +4,10 @@ class ClaimsController < ApplicationController
     player_id = store.parse_entity_id(params[:player_id])
     day_number = normalize_optional_day_number(store, params[:day_number])
     role_type = params[:role_type].to_s
-    role_setting_id = params[:role_setting_id].presence&.to_i
+    role_setting_id = store.parse_optional_entity_id(params[:role_setting_id])
 
     return redirect_to board_path if day_number == :invalid
+    return redirect_to board_path if params[:role_setting_id].present? && role_setting_id.nil?
     return redirect_to board_path if player_id.nil? || store.find_player(player_id).nil?
     return redirect_to board_path unless store.valid_role_type?(role_type)
     return redirect_to board_path unless store.valid_role_setting_relation?(role_type, role_setting_id)

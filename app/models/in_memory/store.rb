@@ -518,6 +518,8 @@ module InMemory
     end
 
     def create_role_definition!(name:, alignment:, judge_result:, slots:, counts_as_wolf:)
+      raise ArgumentError, "invalid slots" unless valid_non_negative_integer?(slots)
+
       role_definition = RoleDefinition.new(
         store: self,
         id: next_id(:role_definitions),
@@ -525,7 +527,7 @@ module InMemory
         name: name,
         alignment: alignment,
         judge_result: judge_result,
-        slots: slots.to_i,
+        slots: slots,
         counts_as_wolf: counts_as_wolf
       )
       role_definitions << role_definition
@@ -595,8 +597,25 @@ module InMemory
       parsed
     end
 
+    def parse_optional_entity_id(value)
+      return nil if value.blank?
+
+      parse_entity_id(value)
+    end
+
+    def parse_non_negative_integer(value)
+      return nil if value.nil?
+      return nil unless value.to_s.match?(/\A[0-9]+\z/)
+
+      value.to_i
+    end
+
     def valid_day_number?(day_number)
       day_number.is_a?(Integer) && day_number >= MIN_DAY_NUMBER
+    end
+
+    def valid_non_negative_integer?(value)
+      value.is_a?(Integer) && value >= 0
     end
 
     def valid_role_type?(role_type)
