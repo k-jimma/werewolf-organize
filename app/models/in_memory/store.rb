@@ -385,6 +385,7 @@ module InMemory
       raise ArgumentError, "invalid player reference" unless find_player(player_id).present?
       raise ArgumentError, "invalid claim day number" unless day_number.nil? || valid_day_number?(day_number)
 
+      # A player can have only one active claim. Re-registering claim replaces it.
       claims.reject! { |claim| claim.player_id == player_id }
 
       claim = Claim.new(
