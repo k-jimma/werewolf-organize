@@ -1,7 +1,7 @@
 class PlayersController < ApplicationController
   def create
-    name = params[:name].to_s.strip
-    return redirect_to board_path if name.blank?
+    name = current_store.normalize_player_name(params[:name])
+    return redirect_to board_path unless current_store.valid_player_name?(name)
 
     create_player(name)
     respond_to do |format|
@@ -11,7 +11,8 @@ class PlayersController < ApplicationController
   end
 
   def bulk
-    names = params[:names].to_s.lines.map(&:strip).reject(&:blank?)
+    names = params[:names].to_s.lines.map { |line| current_store.normalize_player_name(line) }
+                   .select { |name| current_store.valid_player_name?(name) }
     names.each { |name| create_player(name) }
 
     respond_to do |format|

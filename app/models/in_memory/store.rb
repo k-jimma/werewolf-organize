@@ -237,6 +237,8 @@ module InMemory
 
   class Store
     NO_CHANGE = Object.new
+    MAX_PLAYER_NAME_LENGTH = 30
+    FORBIDDEN_PLAYER_NAME_PATTERN = /[[:cntrl:]]|[<>]/
 
     class << self
       def instance
@@ -275,16 +277,32 @@ module InMemory
     end
 
     def add_player(name:, number:, position:)
+      normalized_name = normalize_player_name(name)
+      raise ArgumentError, "invalid player name" unless valid_player_name?(normalized_name)
+
       player = Player.new(
         store: self,
         id: next_id(:players),
         game_id: current_game.id,
-        name: name,
+        name: normalized_name,
         number: number,
         position: position
       )
       players << player
       player
+    end
+
+    def normalize_player_name(name)
+      name.to_s.strip
+    end
+
+    def valid_player_name?(name)
+      normalized = normalize_player_name(name)
+      return false if normalized.blank?
+      return false if normalized.length > MAX_PLAYER_NAME_LENGTH
+      return false if normalized.match?(FORBIDDEN_PLAYER_NAME_PATTERN)
+
+      true
     end
 
     def clear_players!
