@@ -1,22 +1,22 @@
 module Board
   module Registration
     class MediumResults
-      def self.sync_for_execution(game, execution_event)
-        new(game).sync_for_execution(execution_event)
+      def self.sync_for_execution(game, execution_event, store:)
+        new(game, store: store).sync_for_execution(execution_event)
       end
 
-      def self.sync_for_medium_claim(game, claim)
-        new(game).sync_for_medium_claim(claim)
+      def self.sync_for_medium_claim(game, claim, store:)
+        new(game, store: store).sync_for_medium_claim(claim)
       end
 
-      def initialize(game)
+      def initialize(game, store:)
         @game = game
+        @store = store
       end
 
       def sync_for_execution(execution_event)
         return unless execution_event.execution?
 
-        store = InMemory::Store.instance
         next_day = store.find_or_create_day(execution_event.day.number + 1)
         game.claims.select(&:medium?).each do |claim|
           store.upsert_judge_result(
@@ -34,7 +34,6 @@ module Board
       def sync_for_medium_claim(claim)
         return unless claim.medium?
 
-        store = InMemory::Store.instance
         game.events.select(&:execution?).sort_by(&:created_at).each do |execution|
           next_day = store.find_or_create_day(execution.day.number + 1)
           store.upsert_judge_result(
@@ -51,7 +50,7 @@ module Board
 
       private
 
-      attr_reader :game
+      attr_reader :game, :store
     end
   end
 end

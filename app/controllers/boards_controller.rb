@@ -19,7 +19,7 @@ class BoardsController < ApplicationController
     day_number = params[:day_number].to_i
     return redirect_to board_path if day_number < 1
 
-    InMemory::Store.instance.set_current_day!(day_number)
+    current_store.set_current_day!(day_number)
 
     respond_to do |format|
       format.turbo_stream do
@@ -33,7 +33,7 @@ class BoardsController < ApplicationController
   end
 
   def update_rules
-    store = InMemory::Store.instance
+    store = current_store
     game = current_game
     store.update_rules!(rule_params)
 
@@ -49,7 +49,7 @@ class BoardsController < ApplicationController
   end
 
   def reset
-    store = InMemory::Store.instance
+    store = current_store
     store.reset_board!
 
     respond_to do |format|

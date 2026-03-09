@@ -1,6 +1,6 @@
 class RoleSettingsController < ApplicationController
   def create
-    store = InMemory::Store.instance
+    store = current_store
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
@@ -23,7 +23,7 @@ class RoleSettingsController < ApplicationController
   end
 
   def update
-    store = InMemory::Store.instance
+    store = current_store
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
@@ -47,7 +47,7 @@ class RoleSettingsController < ApplicationController
   end
 
   def destroy
-    InMemory::Store.instance.destroy_role_setting!(params[:id])
+    current_store.destroy_role_setting!(params[:id])
 
     respond_to do |format|
       format.turbo_stream do

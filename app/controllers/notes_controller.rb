@@ -1,6 +1,6 @@
 class NotesController < ApplicationController
   def update
-    note = InMemory::Store.instance.find_or_create_global_note
+    note = current_store.find_or_create_global_note
     note.body = params[:body].to_s
     note.updated_at = Time.current
 

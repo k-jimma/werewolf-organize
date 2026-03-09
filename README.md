@@ -1,24 +1,74 @@
-# README
+# Werewolf Organize
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+人狼ゲームの進行情報を、素早く整理・更新するための盤面管理アプリです。  
+「プレイヤー管理」「日別イベント管理」「役職CO・判定結果の登録」「推理補助表示」を 1 画面で扱えるように設計しています。
 
-Things you may want to cover:
+## URL
+- Repository: （公開時にGitHub URLを記載）
 
-* Ruby version
+## 背景・目的
+- 人狼配信や身内卓で、進行中の情報整理を手作業で行う負荷を減らす
+- CO・判定・処刑/襲撃履歴を即時反映して、状況把握をしやすくする
+- 操作ミスを減らすため、確認ダイアログやリセット導線を整理する
 
-* System dependencies
+## 主な機能
+- プレイヤー管理
+  - 個別追加
+  - 一括追加（改行入力）
+  - 個別削除（対象者名付き確認ダイアログ）
+  - プレイヤー一覧リセット
+- 盤面登録
+  - 日数管理
+  - 処刑/襲撃イベントの登録
+  - 役職CO登録
+  - 判定結果登録
+  - 全体メモ
+- 補助表示
+  - 登録情報に基づくサポート表示
+  - 役職レジストリ表示
+- 盤面情報リセット
 
-* Configuration
+## このアプリで意識した点
+- 1. 操作速度
+  - Hotwire（Turbo）で部分更新し、画面遷移を減らして入力テンポを維持
+- 2. 誤操作防止
+  - 一括追加や削除など、取り消しにくい操作に確認ダイアログを実装
+- 3. データ整合性
+  - プレイヤー削除時に関連データ（イベント/CO/判定/ノート）も同時に整理
+- 4. 学習コスト
+  - 画面を役割別のカラム構成にし、卓運営時に迷いにくいUIにする
 
-* Database creation
+## 技術スタック
+- Backend: Ruby 3.4.7 / Rails 7.2.3
+- Frontend: ERB / Hotwire（Turbo, Stimulus）/ CSS
+- Data Store: In-memory store（`InMemory::Store`）
+- Server: Puma
+- Tooling: RuboCop, Brakeman
 
-* Database initialization
+## アーキテクチャ概要
+- `BoardsController` で画面全体の状態を集約
+- `PlayersController` などの機能別コントローラで操作を受け付け
+- `InMemory::Store` がゲーム状態（プレイヤー、イベント、判定等）を保持
+- Turbo Streamで `players-list` / `board-table` / `board-support` などを部分更新
 
-* How to run the test suite
+## セットアップ手順
+```bash
+bundle install
+bin/rails server
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+起動後、`http://localhost:3000` にアクセス。
 
-* Deployment instructions
+## テスト
+```bash
+bin/rails test
+```
 
-* ...
+## 今後の改善案
+- 永続化（DB）対応とセッション分離
+- 自動テストの拡充（コントローラ/システムテスト）
+- 配信用ビューの実装
+- レイアウト編集機能の実装
+
+## 補足
+- 本アプリはプロトタイプ性を重視しており、現在のデータはメモリ上で管理されます。サーバー再起動で状態は初期化されます。

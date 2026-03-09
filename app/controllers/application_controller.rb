@@ -6,12 +6,16 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def current_store
+    @current_store ||= InMemory::SessionStore.instance.store_for(session_store_key)
+  end
+
   def current_user
-    @current_user ||= InMemory::Store.instance.current_user
+    @current_user ||= current_store.current_user
   end
 
   def current_game
-    @current_game ||= InMemory::Store.instance.current_game
+    @current_game ||= current_store.current_game
   end
 
   def board_table_locals
@@ -24,5 +28,9 @@ class ApplicationController < ActionController::Base
 
   def board_role_registry_locals
     Board::Registration::RoleRegistry.build(current_game)
+  end
+
+  def session_store_key
+    session[:board_session_key] ||= SecureRandom.hex(16)
   end
 end

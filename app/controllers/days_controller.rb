@@ -1,6 +1,6 @@
 class DaysController < ApplicationController
   def create
-    InMemory::Store.instance.advance_day!
+    current_store.advance_day!
 
     respond_to do |format|
       format.turbo_stream do

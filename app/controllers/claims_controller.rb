@@ -1,6 +1,6 @@
 class ClaimsController < ApplicationController
   def create
-    store = InMemory::Store.instance
+    store = current_store
     player_id = params[:player_id].to_i
     claim = store.upsert_claim(
       player_id: player_id,
@@ -10,7 +10,7 @@ class ClaimsController < ApplicationController
       memo: params[:memo].presence
     )
 
-    Board::Registration::MediumResults.sync_for_medium_claim(current_game, claim)
+    Board::Registration::MediumResults.sync_for_medium_claim(current_game, claim, store: store)
 
     respond_to do |format|
       format.turbo_stream do
@@ -25,7 +25,7 @@ class ClaimsController < ApplicationController
 
   def update
     day_number = params[:day_number].presence&.to_i
-    InMemory::Store.instance.update_claim_day!(id: params[:id], day_number: day_number)
+    current_store.update_claim_day!(id: params[:id], day_number: day_number)
 
     respond_to do |format|
       format.turbo_stream do

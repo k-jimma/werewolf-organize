@@ -1,6 +1,6 @@
 class EventsController < ApplicationController
   def create
-    store = InMemory::Store.instance
+    store = current_store
     day_number = params[:day_number].to_i
     event = store.upsert_event(
       event_type: params[:event_type],
@@ -8,7 +8,7 @@ class EventsController < ApplicationController
       player_id: params[:gj].present? ? nil : params[:player_id].to_i,
       gj: params[:gj].present?
     )
-    Board::Registration::MediumResults.sync_for_execution(current_game, event)
+    Board::Registration::MediumResults.sync_for_execution(current_game, event, store: store)
 
     respond_to do |format|
       format.turbo_stream do

@@ -21,7 +21,7 @@ class PlayersController < ApplicationController
   end
 
   def reset
-    InMemory::Store.instance.clear_players!
+    current_store.clear_players!
     respond_to do |format|
       format.turbo_stream { render_players_update }
       format.html { redirect_to board_path }
@@ -29,8 +29,8 @@ class PlayersController < ApplicationController
   end
 
   def destroy
-    player = InMemory::Store.instance.find_player(params[:id])
-    InMemory::Store.instance.destroy_player!(params[:id]) if player
+    player = current_store.find_player(params[:id])
+    current_store.destroy_player!(params[:id]) if player
 
     respond_to do |format|
       format.turbo_stream { render_players_update }
@@ -41,7 +41,7 @@ class PlayersController < ApplicationController
   private
 
   def create_player(name)
-    store = InMemory::Store.instance
+    store = current_store
     players = current_game.players
     next_number = players.map(&:number).max.to_i + 1
     next_position = players.map(&:position).max.to_i + 1

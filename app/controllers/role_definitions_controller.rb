@@ -1,6 +1,6 @@
 class RoleDefinitionsController < ApplicationController
   def create
-    InMemory::Store.instance.create_role_definition!(
+    current_store.create_role_definition!(
       name: params[:name].to_s.strip,
       alignment: params[:alignment],
       judge_result: params[:judge_result],
@@ -21,7 +21,7 @@ class RoleDefinitionsController < ApplicationController
   end
 
   def destroy
-    InMemory::Store.instance.destroy_role_definition!(params[:id])
+    current_store.destroy_role_definition!(params[:id])
 
     respond_to do |format|
       format.turbo_stream do
