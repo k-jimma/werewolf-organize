@@ -18,7 +18,7 @@ class PlayerNameValidationTest < ActionDispatch::IntegrationTest
     valid = "Alice"
     too_long = "a" * (InMemory::Store::MAX_PLAYER_NAME_LENGTH + 1)
     invalid_symbol = "<Bob>"
-    payload = [valid, too_long, invalid_symbol, "  "].join("\n")
+    payload = [ valid, too_long, invalid_symbol, "  " ].join("\n")
 
     assert_difference -> { InMemory::SessionStore.instance.store_for(session[:board_session_key]).players.size }, 1 do
       post bulk_board_players_path, params: { names: payload }
