@@ -361,6 +361,7 @@ module InMemory
 
     def upsert_event(event_type:, day_number:, player_id:, gj:)
       raise ArgumentError, "invalid day number" unless valid_day_number?(day_number)
+      raise ArgumentError, "invalid player reference" unless valid_event_player_reference?(player_id, gj)
 
       day = find_or_create_day(day_number)
       events.reject! { |event| event.day_id == day.id && event.event_type == event_type }
@@ -381,6 +382,8 @@ module InMemory
     def upsert_claim(player_id:, role_type:, role_setting_id:, day_number:, memo:)
       raise ArgumentError, "invalid role type" unless valid_role_type?(role_type)
       raise ArgumentError, "invalid role setting relation" unless valid_role_setting_relation?(role_type, role_setting_id)
+      raise ArgumentError, "invalid player reference" unless find_player(player_id).present?
+      raise ArgumentError, "invalid claim day number" unless day_number.nil? || valid_day_number?(day_number)
 
       claims.reject! { |claim| claim.player_id == player_id }
 
@@ -399,12 +402,16 @@ module InMemory
     end
 
     def find_claim(id)
-      claims.find { |claim| claim.id == id.to_i }
+      parsed_id = parse_entity_id(id)
+      return nil if parsed_id.nil?
+
+      claims.find { |claim| claim.id == parsed_id }
     end
 
     def update_claim_day!(id:, day_number:)
       claim = find_claim(id)
       return nil unless claim
+      raise ArgumentError, "invalid claim day number" unless day_number.nil? || valid_day_number?(day_number)
 
       claim.day_number = day_number
       claim.updated_at = Time.current
@@ -418,6 +425,8 @@ module InMemory
       raise ArgumentError, "invalid role setting relation" unless valid_role_setting_relation?(judge_type, role_setting_id)
       raise ArgumentError, "invalid judge result" unless valid_judge_result?(judge_type, result)
       raise ArgumentError, "invalid judge result text" unless valid_judge_result_text?(judge_type, role_setting_id, result_text)
+      raise ArgumentError, "invalid actor player reference" unless find_player(actor_player_id).present?
+      raise ArgumentError, "invalid target player reference" if target_player_id.present? && find_player(target_player_id).nil?
 
       day = find_or_create_day(day_number)
       existing = judge_results.find do |jr|
@@ -482,9 +491,10 @@ module InMemory
     end
 
     def find_role_setting(id)
-      return nil if id.blank?
+      parsed_id = parse_entity_id(id)
+      return nil if parsed_id.nil?
 
-      role_settings.find { |setting| setting.id == id.to_i }
+      role_settings.find { |setting| setting.id == parsed_id }
     end
 
     def update_role_setting!(id:, name:, result_options:, is_group:)
@@ -523,9 +533,10 @@ module InMemory
     end
 
     def find_role_definition(id)
-      return nil if id.blank?
+      parsed_id = parse_entity_id(id)
+      return nil if parsed_id.nil?
 
-      role_definitions.find { |role| role.id == id.to_i }
+      role_definitions.find { |role| role.id == parsed_id }
     end
 
     def destroy_role_definition!(id)
@@ -539,15 +550,17 @@ module InMemory
     end
 
     def find_player(id)
-      return nil if id.blank?
+      parsed_id = parse_entity_id(id)
+      return nil if parsed_id.nil?
 
-      players.find { |player| player.id == id.to_i }
+      players.find { |player| player.id == parsed_id }
     end
 
     def find_day(id)
-      return nil if id.blank?
+      parsed_id = parse_entity_id(id)
+      return nil if parsed_id.nil?
 
-      days.find { |day| day.id == id.to_i }
+      days.find { |day| day.id == parsed_id }
     end
 
     def find_or_create_day(number)
@@ -570,6 +583,16 @@ module InMemory
       return nil unless valid_day_number?(number)
 
       number
+    end
+
+    def parse_entity_id(value)
+      return nil if value.nil?
+      return nil unless value.to_s.match?(/\A[0-9]+\z/)
+
+      parsed = value.to_i
+      return nil if parsed <= 0
+
+      parsed
     end
 
     def valid_day_number?(day_number)
@@ -606,6 +629,12 @@ module InMemory
       else
         role_setting_id.blank?
       end
+    end
+
+    def valid_event_player_reference?(player_id, gj)
+      return player_id.blank? if gj
+
+      find_player(player_id).present?
     end
 
     private

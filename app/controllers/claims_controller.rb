@@ -1,12 +1,13 @@
 class ClaimsController < ApplicationController
   def create
     store = current_store
-    player_id = params[:player_id].to_i
+    player_id = store.parse_entity_id(params[:player_id])
     day_number = normalize_optional_day_number(store, params[:day_number])
     role_type = params[:role_type].to_s
     role_setting_id = params[:role_setting_id].presence&.to_i
 
     return redirect_to board_path if day_number == :invalid
+    return redirect_to board_path if player_id.nil? || store.find_player(player_id).nil?
     return redirect_to board_path unless store.valid_role_type?(role_type)
     return redirect_to board_path unless store.valid_role_setting_relation?(role_type, role_setting_id)
 
@@ -33,9 +34,11 @@ class ClaimsController < ApplicationController
 
   def update
     day_number = normalize_optional_day_number(current_store, params[:day_number])
+    claim_id = current_store.parse_entity_id(params[:id])
     return redirect_to board_path if day_number == :invalid
+    return redirect_to board_path if claim_id.nil? || current_store.find_claim(claim_id).nil?
 
-    current_store.update_claim_day!(id: params[:id], day_number: day_number)
+    current_store.update_claim_day!(id: claim_id, day_number: day_number)
 
     respond_to do |format|
       format.turbo_stream do

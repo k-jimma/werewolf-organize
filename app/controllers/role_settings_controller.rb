@@ -24,12 +24,14 @@ class RoleSettingsController < ApplicationController
 
   def update
     store = current_store
+    role_setting_id = store.parse_entity_id(params[:id])
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
+    return redirect_to board_path if role_setting_id.nil? || store.find_role_setting(role_setting_id).nil?
 
     store.update_role_setting!(
-      id: params[:id],
+      id: role_setting_id,
       name: name,
       result_options: is_group ? [] : options,
       is_group: is_group
@@ -47,7 +49,10 @@ class RoleSettingsController < ApplicationController
   end
 
   def destroy
-    current_store.destroy_role_setting!(params[:id])
+    role_setting_id = current_store.parse_entity_id(params[:id])
+    return redirect_to board_path if role_setting_id.nil? || current_store.find_role_setting(role_setting_id).nil?
+
+    current_store.destroy_role_setting!(role_setting_id)
 
     respond_to do |format|
       format.turbo_stream do
