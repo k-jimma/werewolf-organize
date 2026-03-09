@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   helper_method :current_user, :current_game
+  around_action :handle_write_request_errors, if: :write_request?
 
   private
 
@@ -32,5 +33,28 @@ class ApplicationController < ActionController::Base
 
   def session_store_key
     session[:board_session_key] ||= SecureRandom.hex(16)
+  end
+
+  def write_request?
+    request.post? || request.patch? || request.delete?
+  end
+
+  def handle_write_request_errors
+    yield
+  rescue StandardError => e
+    Rails.logger.error("[write_error] #{e.class}: #{e.message}")
+    Rails.logger.error(e.backtrace.first(10).join("\n")) if e.backtrace
+
+    respond_to do |format|
+      format.turbo_stream do
+        flash.now[:alert] = "処理に失敗しました。入力内容を確認して再実行してください。"
+        render turbo_stream: turbo_stream.update("flash-messages", partial: "shared/flash_messages"),
+               status: :unprocessable_entity
+      end
+      format.html do
+        redirect_to board_path, alert: "処理に失敗しました。入力内容を確認して再実行してください。"
+      end
+      format.any { head :unprocessable_entity }
+    end
   end
 end
