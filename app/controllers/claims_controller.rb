@@ -3,12 +3,17 @@ class ClaimsController < ApplicationController
     store = current_store
     player_id = params[:player_id].to_i
     day_number = normalize_optional_day_number(store, params[:day_number])
+    role_type = params[:role_type].to_s
+    role_setting_id = params[:role_setting_id].presence&.to_i
+
     return redirect_to board_path if day_number == :invalid
+    return redirect_to board_path unless store.valid_role_type?(role_type)
+    return redirect_to board_path unless store.valid_role_setting_relation?(role_type, role_setting_id)
 
     claim = store.upsert_claim(
       player_id: player_id,
-      role_type: params[:role_type],
-      role_setting_id: params[:role_setting_id].presence&.to_i,
+      role_type: role_type,
+      role_setting_id: role_setting_id,
       day_number: day_number,
       memo: params[:memo].presence
     )

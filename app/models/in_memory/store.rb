@@ -240,6 +240,14 @@ module InMemory
     MIN_DAY_NUMBER = 1
     MAX_PLAYER_NAME_LENGTH = 30
     FORBIDDEN_PLAYER_NAME_PATTERN = /[[:cntrl:]]|[<>]/
+    ALLOWED_ROLE_TYPES = %w[seer medium hunter custom].freeze
+    ALLOWED_JUDGE_TYPES = ALLOWED_ROLE_TYPES
+    ALLOWED_RESULTS_BY_JUDGE_TYPE = {
+      "seer" => %w[white black],
+      "medium" => %w[white black],
+      "hunter" => %w[gj],
+      "custom" => []
+    }.freeze
 
     class << self
       def instance
@@ -371,6 +379,9 @@ module InMemory
     end
 
     def upsert_claim(player_id:, role_type:, role_setting_id:, day_number:, memo:)
+      raise ArgumentError, "invalid role type" unless valid_role_type?(role_type)
+      raise ArgumentError, "invalid role setting relation" unless valid_role_setting_relation?(role_type, role_setting_id)
+
       claims.reject! { |claim| claim.player_id == player_id }
 
       claim = Claim.new(
@@ -403,6 +414,10 @@ module InMemory
     def upsert_judge_result(day_number:, judge_type:, role_setting_id:, actor_player_id:, target_player_id:,
                             result: NO_CHANGE, result_text: NO_CHANGE)
       raise ArgumentError, "invalid day number" unless valid_day_number?(day_number)
+      raise ArgumentError, "invalid judge type" unless valid_judge_type?(judge_type)
+      raise ArgumentError, "invalid role setting relation" unless valid_role_setting_relation?(judge_type, role_setting_id)
+      raise ArgumentError, "invalid judge result" unless valid_judge_result?(judge_type, result)
+      raise ArgumentError, "invalid judge result text" unless valid_judge_result_text?(judge_type, role_setting_id, result_text)
 
       day = find_or_create_day(day_number)
       existing = judge_results.find do |jr|
@@ -559,6 +574,38 @@ module InMemory
 
     def valid_day_number?(day_number)
       day_number.is_a?(Integer) && day_number >= MIN_DAY_NUMBER
+    end
+
+    def valid_role_type?(role_type)
+      ALLOWED_ROLE_TYPES.include?(role_type.to_s)
+    end
+
+    def valid_judge_type?(judge_type)
+      ALLOWED_JUDGE_TYPES.include?(judge_type.to_s)
+    end
+
+    def valid_judge_result?(judge_type, result)
+      return true if result.equal?(NO_CHANGE) || result.blank?
+
+      ALLOWED_RESULTS_BY_JUDGE_TYPE.fetch(judge_type.to_s, []).include?(result.to_s)
+    end
+
+    def valid_judge_result_text?(judge_type, role_setting_id, result_text)
+      return true if result_text.equal?(NO_CHANGE) || result_text.blank?
+      return false unless judge_type.to_s == "custom"
+
+      role_setting = find_role_setting(role_setting_id)
+      return false unless role_setting
+
+      role_setting.result_options.include?(result_text.to_s)
+    end
+
+    def valid_role_setting_relation?(role_type_or_judge_type, role_setting_id)
+      if role_type_or_judge_type.to_s == "custom"
+        role_setting_id.present? && find_role_setting(role_setting_id).present?
+      else
+        role_setting_id.blank?
+      end
     end
 
     private
