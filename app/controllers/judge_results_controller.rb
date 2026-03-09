@@ -1,7 +1,9 @@
 class JudgeResultsController < ApplicationController
   def create
     store = current_store
-    day_number = params[:day_number].to_i
+    day_number = store.parse_day_number(params[:day_number])
+    return redirect_to board_path if day_number.nil?
+
     judge_result = store.upsert_judge_result(
       day_number: day_number,
       judge_type: params[:judge_type],

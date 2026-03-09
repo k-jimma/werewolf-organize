@@ -1,7 +1,9 @@
 class EventsController < ApplicationController
   def create
     store = current_store
-    day_number = params[:day_number].to_i
+    day_number = store.parse_day_number(params[:day_number])
+    return redirect_to board_path if day_number.nil?
+
     event = store.upsert_event(
       event_type: params[:event_type],
       day_number: day_number,

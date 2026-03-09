@@ -237,6 +237,7 @@ module InMemory
 
   class Store
     NO_CHANGE = Object.new
+    MIN_DAY_NUMBER = 1
     MAX_PLAYER_NAME_LENGTH = 30
     FORBIDDEN_PLAYER_NAME_PATTERN = /[[:cntrl:]]|[<>]/
 
@@ -326,6 +327,8 @@ module InMemory
     end
 
     def set_current_day!(day_number)
+      raise ArgumentError, "invalid day number" unless valid_day_number?(day_number)
+
       current_game.update!(current_day_number: day_number)
       find_or_create_day(day_number)
     end
@@ -349,6 +352,8 @@ module InMemory
     end
 
     def upsert_event(event_type:, day_number:, player_id:, gj:)
+      raise ArgumentError, "invalid day number" unless valid_day_number?(day_number)
+
       day = find_or_create_day(day_number)
       events.reject! { |event| event.day_id == day.id && event.event_type == event_type }
 
@@ -397,6 +402,8 @@ module InMemory
 
     def upsert_judge_result(day_number:, judge_type:, role_setting_id:, actor_player_id:, target_player_id:,
                             result: NO_CHANGE, result_text: NO_CHANGE)
+      raise ArgumentError, "invalid day number" unless valid_day_number?(day_number)
+
       day = find_or_create_day(day_number)
       existing = judge_results.find do |jr|
         jr.day_id == day.id &&
@@ -530,12 +537,28 @@ module InMemory
 
     def find_or_create_day(number)
       normalized = number.to_i
+      raise ArgumentError, "invalid day number" unless valid_day_number?(normalized)
+
       existing = days.find { |day| day.number == normalized }
       return existing if existing
 
       day = Day.new(store: self, id: next_id(:days), game_id: current_game.id, number: normalized)
       days << day
       day
+    end
+
+    def parse_day_number(value)
+      return nil if value.nil?
+      return nil unless value.to_s.match?(/\A[0-9]+\z/)
+
+      number = value.to_i
+      return nil unless valid_day_number?(number)
+
+      number
+    end
+
+    def valid_day_number?(day_number)
+      day_number.is_a?(Integer) && day_number >= MIN_DAY_NUMBER
     end
 
     private

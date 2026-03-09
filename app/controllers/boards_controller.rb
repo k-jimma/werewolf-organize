@@ -16,8 +16,8 @@ class BoardsController < ApplicationController
   end
 
   def update_day
-    day_number = params[:day_number].to_i
-    return redirect_to board_path if day_number < 1
+    day_number = current_store.parse_day_number(params[:day_number])
+    return redirect_to board_path if day_number.nil?
 
     current_store.set_current_day!(day_number)
 

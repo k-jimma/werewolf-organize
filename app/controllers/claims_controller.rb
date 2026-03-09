@@ -2,11 +2,14 @@ class ClaimsController < ApplicationController
   def create
     store = current_store
     player_id = params[:player_id].to_i
+    day_number = normalize_optional_day_number(store, params[:day_number])
+    return redirect_to board_path if day_number == :invalid
+
     claim = store.upsert_claim(
       player_id: player_id,
       role_type: params[:role_type],
       role_setting_id: params[:role_setting_id].presence&.to_i,
-      day_number: params[:day_number].presence&.to_i,
+      day_number: day_number,
       memo: params[:memo].presence
     )
 
@@ -24,7 +27,9 @@ class ClaimsController < ApplicationController
   end
 
   def update
-    day_number = params[:day_number].presence&.to_i
+    day_number = normalize_optional_day_number(current_store, params[:day_number])
+    return redirect_to board_path if day_number == :invalid
+
     current_store.update_claim_day!(id: params[:id], day_number: day_number)
 
     respond_to do |format|
@@ -36,5 +41,12 @@ class ClaimsController < ApplicationController
       end
       format.html { redirect_to board_path }
     end
+  end
+
+  def normalize_optional_day_number(store, raw_value)
+    return nil if raw_value.blank?
+
+    parsed = store.parse_day_number(raw_value)
+    parsed.nil? ? :invalid : parsed
   end
 end
