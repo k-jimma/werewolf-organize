@@ -322,7 +322,7 @@ module InMemory
     end
 
     def clear_players!
-      with_write_lock do
+      with_atomic_write do
         player_ids = players.map(&:id)
         players.clear
         events.reject! { |event| player_ids.include?(event.player_id) }
@@ -333,7 +333,7 @@ module InMemory
     end
 
     def destroy_player!(id)
-      with_write_lock do
+      with_atomic_write do
         player = find_player(id)
         return unless player
 
@@ -365,7 +365,7 @@ module InMemory
     end
 
     def reset_board!
-      with_write_lock do
+      with_atomic_write do
         events.clear
         claims.clear
         judge_results.clear
@@ -541,7 +541,7 @@ module InMemory
     end
 
     def destroy_role_setting!(id)
-      with_write_lock do
+      with_atomic_write do
         role_setting = find_role_setting(id)
         return unless role_setting
 
@@ -578,7 +578,7 @@ module InMemory
     end
 
     def destroy_role_definition!(id)
-      with_write_lock do
+      with_atomic_write do
         role = find_role_definition(id)
         return unless role
 
@@ -697,6 +697,57 @@ module InMemory
     end
 
     private
+
+    def with_atomic_write
+      with_write_lock do
+        snapshot = snapshot_store_state if store_state_initialized?
+        yield
+      rescue StandardError
+        restore_store_state!(snapshot) if snapshot
+        raise
+      end
+    end
+
+    def snapshot_store_state
+      {
+        next_ids: @next_ids.dup,
+        players: deep_dup_entities(@players),
+        days: deep_dup_entities(@days),
+        events: deep_dup_entities(@events),
+        claims: deep_dup_entities(@claims),
+        judge_results: deep_dup_entities(@judge_results),
+        notes: deep_dup_entities(@notes),
+        role_settings: deep_dup_entities(@role_settings),
+        role_definitions: deep_dup_entities(@role_definitions),
+        user: @user.dup,
+        game: @game.dup
+      }
+    end
+
+    def restore_store_state!(snapshot)
+      @next_ids = snapshot[:next_ids]
+      @players = snapshot[:players]
+      @days = snapshot[:days]
+      @events = snapshot[:events]
+      @claims = snapshot[:claims]
+      @judge_results = snapshot[:judge_results]
+      @notes = snapshot[:notes]
+      @role_settings = snapshot[:role_settings]
+      @role_definitions = snapshot[:role_definitions]
+      @user = snapshot[:user]
+      @game = snapshot[:game]
+    end
+
+    def deep_dup_entities(entities)
+      entities.map(&:dup)
+    end
+
+    def store_state_initialized?
+      defined?(@next_ids) && defined?(@players) && defined?(@days) &&
+        defined?(@events) && defined?(@claims) && defined?(@judge_results) &&
+        defined?(@notes) && defined?(@role_settings) && defined?(@role_definitions) &&
+        defined?(@user) && defined?(@game)
+    end
 
     def with_write_lock(&block)
       @write_lock.synchronize(&block)
