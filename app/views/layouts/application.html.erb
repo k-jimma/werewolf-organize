@@ -18,6 +18,9 @@
   </head>
 
   <body>
+    <%= turbo_frame_tag "flash-messages" do %>
+      <%= render "shared/flash_messages" %>
+    <% end %>
     <%= yield %>
   </body>
 </html>

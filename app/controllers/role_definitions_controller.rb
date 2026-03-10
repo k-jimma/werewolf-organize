@@ -1,7 +1,9 @@
 class RoleDefinitionsController < ApplicationController
   def create
     slots = current_store.parse_non_negative_integer(params[:slots])
-    return redirect_to board_path if slots.nil?
+    if slots.nil?
+      return render_validation_error(field: "人数", reason: "0以上の整数を指定してください")
+    end
 
     current_store.create_role_definition!(
       name: params[:name].to_s.strip,
@@ -25,7 +27,9 @@ class RoleDefinitionsController < ApplicationController
 
   def destroy
     role_definition_id = current_store.parse_entity_id(params[:id])
-    return redirect_to board_path if role_definition_id.nil? || current_store.find_role_definition(role_definition_id).nil?
+    if role_definition_id.nil? || current_store.find_role_definition(role_definition_id).nil?
+      return render_validation_error(field: "役職ID", reason: "存在する役職を指定してください")
+    end
 
     current_store.destroy_role_definition!(role_definition_id)
 

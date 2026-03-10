@@ -17,7 +17,9 @@ class BoardsController < ApplicationController
 
   def update_day
     day_number = current_store.parse_day_number(params[:day_number])
-    return redirect_to board_path if day_number.nil?
+    if day_number.nil?
+      return render_validation_error(field: "日数", reason: "1以上の整数を指定してください")
+    end
 
     current_store.set_current_day!(day_number)
 

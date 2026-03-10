@@ -6,11 +6,21 @@ class ClaimsController < ApplicationController
     role_type = params[:role_type].to_s
     role_setting_id = store.parse_optional_entity_id(params[:role_setting_id])
 
-    return redirect_to board_path if day_number == :invalid
-    return redirect_to board_path if params[:role_setting_id].present? && role_setting_id.nil?
-    return redirect_to board_path if player_id.nil? || store.find_player(player_id).nil?
-    return redirect_to board_path unless store.valid_role_type?(role_type)
-    return redirect_to board_path unless store.valid_role_setting_relation?(role_type, role_setting_id)
+    if day_number == :invalid
+      return render_validation_error(field: "日数", reason: "1以上の整数を指定してください")
+    end
+    if params[:role_setting_id].present? && role_setting_id.nil?
+      return render_validation_error(field: "役職設定ID", reason: "数値を指定してください")
+    end
+    if player_id.nil? || store.find_player(player_id).nil?
+      return render_validation_error(field: "プレイヤー", reason: "存在するプレイヤーを指定してください")
+    end
+    unless store.valid_role_type?(role_type)
+      return render_validation_error(field: "CO役職", reason: "許可された役職を指定してください")
+    end
+    unless store.valid_role_setting_relation?(role_type, role_setting_id)
+      return render_validation_error(field: "CO役職/役職設定", reason: "組み合わせが不正です")
+    end
 
     claim = store.upsert_claim(
       player_id: player_id,
@@ -36,8 +46,12 @@ class ClaimsController < ApplicationController
   def update
     day_number = normalize_optional_day_number(current_store, params[:day_number])
     claim_id = current_store.parse_entity_id(params[:id])
-    return redirect_to board_path if day_number == :invalid
-    return redirect_to board_path if claim_id.nil? || current_store.find_claim(claim_id).nil?
+    if day_number == :invalid
+      return render_validation_error(field: "日数", reason: "1以上の整数を指定してください")
+    end
+    if claim_id.nil? || current_store.find_claim(claim_id).nil?
+      return render_validation_error(field: "CO対象", reason: "存在するCOを指定してください")
+    end
 
     current_store.update_claim_day!(id: claim_id, day_number: day_number)
 

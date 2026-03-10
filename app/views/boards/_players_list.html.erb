@@ -12,5 +12,8 @@
       </li>
     <% end %>
   </ul>
-  <%= button_to "プレイヤー一覧リセット", reset_board_players_path, method: :delete %>
+  <%= button_to "プレイヤー一覧リセット",
+    reset_board_players_path,
+    method: :delete,
+    form: { data: { turbo_confirm: "プレイヤー一覧をリセットします。よろしいですか？" } } %>
 </div>

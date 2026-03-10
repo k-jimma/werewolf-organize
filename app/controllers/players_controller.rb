@@ -1,7 +1,9 @@
 class PlayersController < ApplicationController
   def create
     name = current_store.normalize_player_name(params[:name])
-    return redirect_to board_path unless current_store.valid_player_name?(name)
+    unless current_store.valid_player_name?(name)
+      return render_validation_error(field: "プレイヤー名", reason: "1〜30文字で禁止文字を含めず入力してください")
+    end
 
     create_player(name)
     respond_to do |format|
