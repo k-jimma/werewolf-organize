@@ -10,7 +10,7 @@ class BoardsController < ApplicationController
     @claims_by_role_setting = board_table_locals[:claims_by_role_setting]
     @role_settings = board_table_locals[:role_settings]
     @execution_by_day = board_table_locals[:execution_by_day]
-    @death_by_player_and_day = board_table_locals[:death_by_player_and_day]
+    @death_event_by_player = board_table_locals[:death_event_by_player]
     @support = board_support_locals
     @role_registry = board_role_registry_locals
   end

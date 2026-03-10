@@ -88,48 +88,76 @@
   </div>
   <div class="board__panel">
     <h3>ルール設定</h3>
-    <%= form_with url: rules_board_path, method: :patch, data: { controller: "autosubmit" } do %>
-      <div class="board-table__form">
-        <label>
-          騎士の連続護衛
-          <span>
-            <label>
-              <%= radio_button_tag :allow_consecutive_guard, "true", game.allow_consecutive_guard?, data: { action: "autosubmit#submit" } %>
-              あり
-            </label>
-            <label>
-              <%= radio_button_tag :allow_consecutive_guard, "false", !game.allow_consecutive_guard?, data: { action: "autosubmit#submit" } %>
-              なし
-            </label>
-          </span>
-        </label>
-        <label>
-          人狼の噛みなし
-          <span>
-            <label>
-              <%= radio_button_tag :allow_no_bite, "true", game.allow_no_bite?, data: { action: "autosubmit#submit" } %>
-              あり
-            </label>
-            <label>
-              <%= radio_button_tag :allow_no_bite, "false", !game.allow_no_bite?, data: { action: "autosubmit#submit" } %>
-              なし
-            </label>
-          </span>
-        </label>
-        <label>
-          人狼の自襲撃
-          <span>
-            <label>
-              <%= radio_button_tag :allow_self_bite, "true", game.allow_self_bite?, data: { action: "autosubmit#submit" } %>
-              あり
-            </label>
-            <label>
-              <%= radio_button_tag :allow_self_bite, "false", !game.allow_self_bite?, data: { action: "autosubmit#submit" } %>
-              なし
-            </label>
-          </span>
-        </label>
+    <div class="board-table__form board-rule-settings">
+      <div class="board-rule-row">
+        <span class="board-rule-label">騎士の連続護衛</span>
+        <div class="board-rule-toggle">
+          <%= button_to "あり",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: "true",
+              allow_no_bite: game.allow_no_bite?,
+              allow_self_bite: game.allow_self_bite?
+            },
+            class: ["board-rule-button", ("is-active" if game.allow_consecutive_guard?)].compact.join(" ") %>
+          <%= button_to "なし",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: "false",
+              allow_no_bite: game.allow_no_bite?,
+              allow_self_bite: game.allow_self_bite?
+            },
+            class: ["board-rule-button", ("is-active" unless game.allow_consecutive_guard?)].compact.join(" ") %>
+        </div>
       </div>
-    <% end %>
+      <div class="board-rule-row">
+        <span class="board-rule-label">人狼の噛みなし</span>
+        <div class="board-rule-toggle">
+          <%= button_to "あり",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: game.allow_consecutive_guard?,
+              allow_no_bite: "true",
+              allow_self_bite: game.allow_self_bite?
+            },
+            class: ["board-rule-button", ("is-active" if game.allow_no_bite?)].compact.join(" ") %>
+          <%= button_to "なし",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: game.allow_consecutive_guard?,
+              allow_no_bite: "false",
+              allow_self_bite: game.allow_self_bite?
+            },
+            class: ["board-rule-button", ("is-active" unless game.allow_no_bite?)].compact.join(" ") %>
+        </div>
+      </div>
+      <div class="board-rule-row">
+        <span class="board-rule-label">人狼の自襲撃</span>
+        <div class="board-rule-toggle">
+          <%= button_to "あり",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: game.allow_consecutive_guard?,
+              allow_no_bite: game.allow_no_bite?,
+              allow_self_bite: "true"
+            },
+            class: ["board-rule-button", ("is-active" if game.allow_self_bite?)].compact.join(" ") %>
+          <%= button_to "なし",
+            rules_board_path,
+            method: :patch,
+            params: {
+              allow_consecutive_guard: game.allow_consecutive_guard?,
+              allow_no_bite: game.allow_no_bite?,
+              allow_self_bite: "false"
+            },
+            class: ["board-rule-button", ("is-active" unless game.allow_self_bite?)].compact.join(" ") %>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

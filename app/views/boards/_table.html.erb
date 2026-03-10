@@ -168,7 +168,7 @@
                   CO日
                   <select name="day_number" data-action="autosubmit#submit">
                     <option value="">未選択</option>
-                    <% day_numbers.each do |day_number| %>
+                    <% day_numbers.select { |number| number >= 1 }.each do |day_number| %>
                       <option value="<%= day_number %>" <%= "selected" if claim.day_number == day_number %>><%= day_number %>日目</option>
                     <% end %>
                   </select>
@@ -189,8 +189,8 @@
               <% elsif %w[medium hunter].include?(role[:key]) && day_number == 1 %>
                 <span class="board-table__empty">-</span>
               <% else %>
-                <% death_event = death_by_player_and_day[[claim.player_id, day_number - 1]] %>
-                <% if death_event %>
+                <% death_event = death_event_by_player[claim.player_id] %>
+                <% if death_event && day_number > death_event.day.number %>
                   <span class="board-table__dead"><%= death_event.execution? ? "吊り" : "噛み" %></span>
                 <% else %>
                   <% result = results_by_role_day_actor[[role[:key], role[:role_setting_id], day_number, claim.player_id]]&.last %>

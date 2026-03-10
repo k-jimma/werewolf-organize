@@ -39,8 +39,9 @@ module Board
           claims_by_role_setting: claims.select { |claim| claim.role_type == "custom" }.group_by(&:role_setting_id),
           role_settings: role_settings,
           execution_by_day: events.select(&:execution?).index_by { |event| event.day.number },
-          death_by_player_and_day: events.select { |event| (event.execution? || event.bite?) && !event.gj? }
-                                            .index_by { |event| [ event.player_id, event.day.number ] }
+          death_event_by_player: events.select { |event| (event.execution? || event.bite?) && !event.gj? }
+                                       .group_by(&:player_id)
+                                       .transform_values { |rows| rows.min_by { |row| row.day.number } }
         }
       end
 
