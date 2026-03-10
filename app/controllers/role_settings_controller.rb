@@ -28,7 +28,9 @@ class RoleSettingsController < ApplicationController
     name = params[:name].to_s.strip
     is_group = params[:is_group].present?
     options = params[:result_options].to_s.lines.map(&:strip).reject(&:blank?)
-    return redirect_to board_path if role_setting_id.nil? || store.find_role_setting(role_setting_id).nil?
+    if role_setting_id.nil? || store.find_role_setting(role_setting_id).nil?
+      return render_validation_error(field: "役職設定ID", reason: "存在する役職設定を指定してください")
+    end
 
     store.update_role_setting!(
       id: role_setting_id,
@@ -50,7 +52,9 @@ class RoleSettingsController < ApplicationController
 
   def destroy
     role_setting_id = current_store.parse_entity_id(params[:id])
-    return redirect_to board_path if role_setting_id.nil? || current_store.find_role_setting(role_setting_id).nil?
+    if role_setting_id.nil? || current_store.find_role_setting(role_setting_id).nil?
+      return render_validation_error(field: "役職設定ID", reason: "存在する役職設定を指定してください")
+    end
 
     current_store.destroy_role_setting!(role_setting_id)
 

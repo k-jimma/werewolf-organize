@@ -57,4 +57,20 @@ class ApplicationController < ActionController::Base
       format.any { head :unprocessable_entity }
     end
   end
+
+  def render_validation_error(field:, reason:)
+    message = "#{field}が不正です: #{reason}"
+
+    respond_to do |format|
+      format.turbo_stream do
+        flash.now[:alert] = message
+        render turbo_stream: turbo_stream.update("flash-messages", partial: "shared/flash_messages"),
+               status: :unprocessable_entity
+      end
+      format.html do
+        redirect_to board_path, alert: message
+      end
+      format.any { head :unprocessable_entity }
+    end
+  end
 end

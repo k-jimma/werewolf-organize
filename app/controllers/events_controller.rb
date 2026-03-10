@@ -3,8 +3,12 @@ class EventsController < ApplicationController
     store = current_store
     day_number = store.parse_day_number(params[:day_number])
     player_id = params[:gj].present? ? nil : store.parse_entity_id(params[:player_id])
-    return redirect_to board_path if day_number.nil?
-    return redirect_to board_path unless store.valid_event_player_reference?(player_id, params[:gj].present?)
+    if day_number.nil?
+      return render_validation_error(field: "日数", reason: "1以上の整数を指定してください")
+    end
+    unless store.valid_event_player_reference?(player_id, params[:gj].present?)
+      return render_validation_error(field: "イベント対象", reason: "存在するプレイヤーを指定してください")
+    end
 
     event = store.upsert_event(
       event_type: params[:event_type],
