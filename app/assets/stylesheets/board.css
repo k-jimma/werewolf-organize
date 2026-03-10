@@ -117,10 +117,11 @@ body {
   border-radius: 10px;
   padding: 6px 10px;
   color: var(--ink-700);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .board__list-item-name {
@@ -135,6 +136,22 @@ body {
   overflow: hidden;
   margin: 0;
   flex: 0 0 auto;
+  min-width: 0;
+}
+
+.board__list-item form button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .board__list-item {
+    grid-template-columns: 1fr;
+  }
+
+  .board__list-item form {
+    justify-self: end;
+  }
 }
 
 .board__role-registry {
@@ -446,6 +463,64 @@ body {
   gap: 6px;
   font-size: 13px;
   color: var(--ink-700);
+}
+
+.board-rule-settings {
+  gap: 12px;
+}
+
+.board-rule-row {
+  display: grid;
+  gap: 8px;
+}
+
+.board-rule-label {
+  font-size: 13px;
+  color: var(--ink-700);
+}
+
+.board-rule-toggle {
+  display: inline-flex;
+  gap: 0;
+  padding: 2px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  width: fit-content;
+}
+
+.board-rule-toggle form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.board .board-rule-toggle .board-rule-button {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-700);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+  margin: 0;
+  transform: none;
+}
+
+.board .board-rule-toggle .board-rule-button:hover,
+.board .board-rule-toggle .board-rule-button:active {
+  transform: none;
+  background: rgba(29, 106, 122, 0.1);
+}
+
+.board .board-rule-toggle .board-rule-button.is-active {
+  border-color: rgba(29, 106, 122, 0.28);
+  background: var(--accent);
+  color: #fff;
+}
+
+.board .board-rule-toggle .board-rule-button:not(.is-active) {
+  opacity: 0.7;
 }
 
 .board-table__role-actions button:not(.board-table__dialog-cancel):not(.board-table__picker-card):not(.board-table__result-button),
