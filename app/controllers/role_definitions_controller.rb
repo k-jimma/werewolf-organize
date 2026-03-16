@@ -15,11 +15,10 @@ class RoleDefinitionsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.update(
-          "board-role-registry",
-          partial: "boards/role_registry",
-          locals: { registry: board_role_registry_locals }
-        )
+        render turbo_stream: [
+          turbo_stream.update("board-role-registry", partial: "boards/role_registry", locals: { registry: board_role_registry_locals }),
+          turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals)
+        ]
       end
       format.html { redirect_to board_path }
     end
@@ -37,7 +36,8 @@ class RoleDefinitionsController < ApplicationController
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.update("board-role-registry", partial: "boards/role_registry", locals: { registry: board_role_registry_locals }),
-          turbo_stream.update("board-role-controls", partial: "boards/role_controls", locals: { registry: board_role_registry_locals, game: current_game })
+          turbo_stream.update("board-role-controls", partial: "boards/role_controls", locals: { registry: board_role_registry_locals, game: current_game }),
+          turbo_stream.update("board-table", partial: "boards/table", locals: board_table_locals)
         ]
       end
       format.html { redirect_to board_path }
