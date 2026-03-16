@@ -19,7 +19,7 @@ module Board
         {
           current_day: game.current_day_number,
           my_role: build_my_role,
-          layout: InMemory::Store.default_stream_layout.merge(game.stream_layout || {}),
+          layout: StreamerLayout.build(game.stream_layout),
           daily_claim_cards: build_daily_claim_cards,
           daily_events: build_daily_events
         }
