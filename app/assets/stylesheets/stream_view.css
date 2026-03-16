@@ -1,18 +1,31 @@
+.stream-view-page {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: #00b140;
+  overflow: auto;
+}
+
 .stream-view {
-  --stream-card-gap: 1rem;
-  --stream-day-section-gap: 1rem;
-  --stream-card-padding: 1rem;
-  --stream-card-radius: 1rem;
-  --stream-card-min-height: 10rem;
-  --stream-title-font-size: 1.25rem;
-  --stream-meta-font-size: 1rem;
-  --stream-result-font-size: 1.25rem;
-  --stream-event-panel-width: 20rem;
-  --stream-main-max-width: 80rem;
-  max-width: var(--stream-main-max-width);
-  margin: 0 auto;
-  padding: 24px;
-  color: #192126;
+  --stream-canvas-width: 1920px;
+  --stream-canvas-height: 280px;
+  --stream-card-gap: 0.35rem;
+  --stream-day-section-gap: 0.35rem;
+  --stream-card-padding: 0.35rem;
+  --stream-card-radius: 0.6rem;
+  --stream-card-min-height: 3rem;
+  --stream-title-font-size: 0.9rem;
+  --stream-meta-font-size: 0.9rem;
+  --stream-result-font-size: 0.78rem;
+  --stream-main-max-width: 1920px;
+  box-sizing: border-box;
+  width: var(--stream-canvas-width);
+  height: var(--stream-canvas-height);
+  margin: 0;
+  padding: 8px 12px;
+  overflow: hidden;
+  color: #f7f7f2;
+  background: transparent;
 }
 
 .board-layout-editor {
@@ -73,6 +86,11 @@
   overflow: auto;
 }
 
+.board-layout-editor__preview .stream-view {
+  transform-origin: top left;
+  min-width: 1280px;
+}
+
 .board-layout-editor__actions {
   display: flex;
   justify-content: flex-end;
@@ -80,36 +98,31 @@
 
 .stream-view__header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.stream-view__title {
-  margin: 0;
-  font-size: var(--stream-title-font-size);
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .stream-view__meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-wrap: nowrap;
+  gap: 8px;
 }
 
 .stream-view__meta-card {
-  min-width: 140px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f8f0d9 0%, #eeddb8 100%);
-  box-shadow: 0 8px 20px rgba(61, 49, 22, 0.08);
+  min-width: 92px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(9, 19, 25, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .stream-view__meta-label {
   display: block;
-  margin-bottom: 4px;
-  font-size: 0.75rem;
-  color: #62553a;
+  margin-bottom: 2px;
+  font-size: 0.64rem;
+  color: rgba(247, 247, 242, 0.72);
 }
 
 .stream-view__meta-value {
@@ -119,12 +132,14 @@
 
 .stream-view__claims,
 .stream-view__events {
-  margin-top: 24px;
+  margin-top: 6px;
 }
 
 .stream-view__section-heading {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: rgba(247, 247, 242, 0.78);
 }
 
 .stream-view__role-sections {
@@ -137,146 +152,150 @@
 .stream-event-card {
   padding: var(--stream-card-padding);
   border-radius: var(--stream-card-radius);
-  background: linear-gradient(180deg, #fffdf7 0%, #f4efe2 100%);
-  box-shadow: 0 10px 24px rgba(33, 28, 17, 0.08);
+  background: rgba(9, 19, 25, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .stream-role-card__header {
-  margin-bottom: 12px;
+  margin-bottom: 4px;
 }
 
 .stream-role-card__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
 }
 
 .stream-role-card__scroller,
 .stream-event-card__scroller {
-  overflow-x: auto;
-  padding-bottom: 4px;
+  overflow: hidden;
 }
 
 .stream-role-card__grid {
   display: grid;
-  grid-template-columns: minmax(170px, 2fr) repeat(10, minmax(110px, 1fr));
+  grid-template-columns: 120px repeat(10, minmax(0, 1fr));
   gap: var(--stream-card-gap);
-  min-width: 1280px;
 }
 
 .stream-role-card__corner,
 .stream-role-card__day-header,
 .stream-role-card__player,
 .stream-role-card__cell {
-  padding: 12px;
-  border: 1px solid #eadfca;
-  border-radius: 12px;
-  background: #fff;
   min-width: 0;
+  min-height: 0;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .stream-role-card__corner,
 .stream-role-card__day-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
   font-weight: 700;
-  background: #f5ecd8;
+  color: rgba(247, 247, 242, 0.78);
 }
 
 .stream-role-card__player {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .stream-role-card__player-name {
+  display: block;
+  font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stream-role-card__player--empty {
   justify-content: center;
-  color: #605847;
-}
-
-.stream-role-card__badge {
-  align-self: flex-start;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #8c2f2f;
-  color: #fff;
-  font-size: 0.75rem;
+  color: rgba(247, 247, 242, 0.48);
 }
 
 .stream-role-card__cell {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  justify-content: space-between;
-  min-height: var(--stream-card-min-height);
-}
-
-.stream-role-card__cell--inactive {
-  background: #f4f0e6;
-  color: #8b816f;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 24px;
 }
 
 .stream-role-card__cell--empty {
-  justify-content: center;
-  color: #8b816f;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .stream-role-card__target,
+.stream-role-card__result,
 .stream-event-card__value {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream-role-card__target {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.58rem;
+  color: rgba(247, 247, 242, 0.82);
 }
 
 .stream-role-card__result {
+  flex: 0 0 auto;
   font-size: var(--stream-result-font-size);
   font-weight: 700;
-  color: #8c2f2f;
+  color: #ffd36b;
 }
 
-.stream-role-card__placeholder {
-  font-size: 1.25rem;
-  color: #8b816f;
+.stream-role-card__result--death {
+  color: #ff8f8f;
 }
 
 .stream-event-card__grid {
   display: grid;
-  grid-template-columns: repeat(10, minmax(130px, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: var(--stream-card-gap);
-  min-width: 1400px;
 }
 
 .stream-event-card__day {
   display: grid;
   grid-template-rows: auto 1fr 1fr;
-  gap: 10px;
-  min-height: var(--stream-card-min-height);
-  padding: 12px;
-  border: 1px solid #eadfca;
-  border-radius: 12px;
-  background: #fff;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .stream-event-card__day-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.6rem;
 }
 
 .stream-event-card__item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #f8f4ea;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .stream-event-card__label {
-  font-size: 0.75rem;
-  color: #62553a;
+  font-size: 0.54rem;
+  color: rgba(247, 247, 242, 0.65);
 }
 
 .stream-event-card__value {
+  font-size: 0.68rem;
   font-weight: 700;
 }
 
@@ -291,21 +310,11 @@
 
 .stream-view--header-stack .stream-view__header {
   flex-direction: column;
+  align-items: flex-end;
 }
 
 @media (max-width: 960px) {
   .board-layout-editor__body {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .stream-view {
-    padding: 16px;
-  }
-
-  .stream-view__header,
-  .board-layout-editor__header {
-    flex-direction: column;
   }
 }

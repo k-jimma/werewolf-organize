@@ -26,7 +26,7 @@ class BoardViewsControllerTest < ActionDispatch::IntegrationTest
     get view_board_path
 
     assert_response :success
-    assert_includes response.body, "配信用ビュー"
+    assert_includes response.body, "stream-view-page"
     assert_includes response.body, "役職"
     assert_includes response.body, "占い師"
     assert_includes response.body, "CO欄"

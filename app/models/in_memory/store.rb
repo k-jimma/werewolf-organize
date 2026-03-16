@@ -254,6 +254,8 @@ module InMemory
     DEFAULT_STREAM_LAYOUT = {
       "show_current_day" => true,
       "show_my_role" => true,
+      "canvas_width" => 1920,
+      "canvas_height" => 280,
       "event_panel_position" => "side",
       "claim_card_columns" => 2,
       "block_order" => %w[header claims events],
@@ -280,11 +282,11 @@ module InMemory
       "day_section_gap" => %w[sm md lg].freeze,
       "card_padding" => %w[sm md lg].freeze,
       "card_radius" => %w[sm md lg].freeze,
-      "card_min_height" => %w[sm md lg].freeze,
+      "card_min_height" => %w[xs sm md lg].freeze,
       "header_align" => %w[start between stack].freeze,
       "title_font_size" => %w[md lg xl].freeze,
       "meta_font_size" => %w[sm md lg].freeze,
-      "result_font_size" => %w[md lg xl].freeze,
+      "result_font_size" => %w[sm md lg xl].freeze,
       "event_panel_width" => %w[sm md lg].freeze,
       "main_max_width" => %w[lg xl full].freeze
     }.freeze
@@ -795,6 +797,16 @@ module InMemory
       case key
       when "show_current_day", "show_my_role"
         normalize_stream_layout_boolean(value)
+      when "canvas_width"
+        normalized = value.to_i
+        raise ArgumentError, "invalid stream layout value" unless normalized.between?(1, 1920)
+
+        normalized
+      when "canvas_height"
+        normalized = value.to_i
+        raise ArgumentError, "invalid stream layout value" unless normalized.between?(1, 1080)
+
+        normalized
       when "claim_card_columns"
         normalized = value.to_i
         raise ArgumentError, "invalid stream layout value" unless ALLOWED_STREAM_LAYOUT_VALUES[key].include?(normalized)

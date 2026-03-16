@@ -5,10 +5,9 @@ class StreamLayoutPreviewTest < ApplicationSystemTestCase
     visit root_path
     visit "/board/view/layout"
 
-    select "3列", from: "COカード列数"
     select "非表示", from: "現在日"
-    select "下段", from: "吊り/噛みパネル位置"
+    select "大", from: "役職カード間余白"
 
-    assert_selector ".stream-view.stream-view--cols-3.stream-view--events-bottom.stream-view--hide-current-day"
+    assert_selector ".stream-view.stream-view--hide-current-day"
   end
 end

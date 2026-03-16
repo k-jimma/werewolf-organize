@@ -13,6 +13,7 @@ module Board
         "lg" => "1.5rem"
       }.freeze
       HEIGHT_SCALE = {
+        "xs" => "2.1rem",
         "sm" => "8rem",
         "md" => "10rem",
         "lg" => "12rem"
@@ -33,7 +34,6 @@ module Board
         "xl" => "80rem",
         "full" => "100%"
       }.freeze
-
       def self.build(layout)
         new(layout).build
       end
@@ -82,6 +82,8 @@ module Board
         values = normalized_values
 
         {
+          "--stream-canvas-width" => "#{values['canvas_width']}px",
+          "--stream-canvas-height" => "#{values['canvas_height']}px",
           "--stream-card-gap" => SPACE_SCALE.fetch(values["card_gap"]),
           "--stream-day-section-gap" => SPACE_SCALE.fetch(values["day_section_gap"]),
           "--stream-card-padding" => SPACE_SCALE.fetch(values["card_padding"]),
@@ -96,18 +98,26 @@ module Board
       end
 
       def normalize_value(key, value)
-        allowed = InMemory::Store::ALLOWED_STREAM_LAYOUT_VALUES.fetch(key)
-
         case key
+        when "canvas_width"
+          normalized = value.to_i
+          normalized.between?(1, 1920) ? normalized : InMemory::Store.default_stream_layout[key]
+        when "canvas_height"
+          normalized = value.to_i
+          normalized.between?(1, 1080) ? normalized : InMemory::Store.default_stream_layout[key]
         when "show_current_day", "show_my_role"
+          allowed = InMemory::Store::ALLOWED_STREAM_LAYOUT_VALUES.fetch(key)
           allowed.include?(value) ? value : InMemory::Store.default_stream_layout[key]
         when "claim_card_columns"
+          allowed = InMemory::Store::ALLOWED_STREAM_LAYOUT_VALUES.fetch(key)
           normalized = value.to_i
           allowed.include?(normalized) ? normalized : InMemory::Store.default_stream_layout[key]
         when "block_order"
+          allowed = InMemory::Store::ALLOWED_STREAM_LAYOUT_VALUES.fetch(key)
           normalized = Array(value).map(&:to_s)
           valid_block_order?(normalized, allowed) ? normalized : InMemory::Store.default_stream_layout[key]
         else
+          allowed = InMemory::Store::ALLOWED_STREAM_LAYOUT_VALUES.fetch(key)
           normalized = value.to_s
           allowed.include?(normalized) ? normalized : InMemory::Store.default_stream_layout[key]
         end

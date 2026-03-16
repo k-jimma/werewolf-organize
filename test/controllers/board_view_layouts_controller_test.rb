@@ -9,31 +9,39 @@ class BoardViewLayoutsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "配信用レイアウト編集"
     assert_includes response.body, "プレビュー"
-    assert_includes response.body, "COカード列数"
-    assert_includes response.body, "block_order[]"
+    assert_includes response.body, "キャンバスサイズ"
+    assert_includes response.body, "横幅"
+    assert_includes response.body, "高さ"
+    assert_includes response.body, "役職カード間余白"
+    assert_includes response.body, "メイン最大幅"
+    assert_not_includes response.body, "COカード列数"
+    assert_not_includes response.body, "block_order[]"
   end
 
   test "update stores selected layout value" do
     get "/board/view/layout"
     store = current_store
 
-    patch "/board/view/layout", params: { claim_card_columns: "3" }
+    patch "/board/view/layout", params: { canvas_width: "1666", canvas_height: "444" }
 
     assert_redirected_to "/board/view/layout"
-    assert_equal 3, store.current_stream_layout["claim_card_columns"]
+    assert_equal 1666, store.current_stream_layout["canvas_width"]
+    assert_equal 444, store.current_stream_layout["canvas_height"]
   end
 
   test "update on turbo request re-renders page and flash from server state" do
     get "/board/view/layout"
     store = current_store
 
-    patch "/board/view/layout", params: { claim_card_columns: "3" }, headers: TURBO_HEADERS
+    patch "/board/view/layout", params: { canvas_width: "1666", canvas_height: "444" }, headers: TURBO_HEADERS
 
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_includes response.body, "レイアウト設定を保存しました。"
-    assert_includes response.body, "<option value=\"3\" selected>3列</option>"
-    assert_equal 3, store.current_stream_layout["claim_card_columns"]
+    assert_includes response.body, "value=\"1666\""
+    assert_includes response.body, "value=\"444\""
+    assert_equal 1666, store.current_stream_layout["canvas_width"]
+    assert_equal 444, store.current_stream_layout["canvas_height"]
   end
 
   test "update stores multiple layout values" do
@@ -43,9 +51,8 @@ class BoardViewLayoutsControllerTest < ActionDispatch::IntegrationTest
     patch "/board/view/layout", params: {
       show_current_day: "false",
       show_my_role: "false",
-      event_panel_position: "bottom",
-      claim_card_columns: "3",
-      block_order: %w[claims header events],
+      canvas_width: "1500",
+      canvas_height: "512",
       card_gap: "lg",
       day_section_gap: "sm",
       card_padding: "lg",
@@ -55,22 +62,23 @@ class BoardViewLayoutsControllerTest < ActionDispatch::IntegrationTest
       title_font_size: "xl",
       meta_font_size: "sm",
       result_font_size: "xl",
-      event_panel_width: "lg",
       main_max_width: "full"
     }
 
     assert_redirected_to "/board/view/layout"
     assert_equal false, store.current_stream_layout["show_current_day"]
     assert_equal false, store.current_stream_layout["show_my_role"]
-    assert_equal "bottom", store.current_stream_layout["event_panel_position"]
-    assert_equal %w[claims header events], store.current_stream_layout["block_order"]
+    assert_equal 1500, store.current_stream_layout["canvas_width"]
+    assert_equal 512, store.current_stream_layout["canvas_height"]
+    assert_equal "lg", store.current_stream_layout["card_gap"]
+    assert_equal "sm", store.current_stream_layout["day_section_gap"]
     assert_equal "full", store.current_stream_layout["main_max_width"]
   end
 
   test "update returns validation error for invalid input on turbo request" do
     get "/board/view/layout"
 
-    patch "/board/view/layout", params: { claim_card_columns: "0" }, headers: TURBO_HEADERS
+    patch "/board/view/layout", params: { canvas_height: "9999" }, headers: TURBO_HEADERS
 
     assert_response :unprocessable_entity
     assert_equal "text/vnd.turbo-stream.html", response.media_type

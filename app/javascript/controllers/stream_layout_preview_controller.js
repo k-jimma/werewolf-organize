@@ -13,6 +13,7 @@ const RADIUS_SCALE = {
 }
 
 const HEIGHT_SCALE = {
+  xs: "2.1rem",
   sm: "8rem",
   md: "10rem",
   lg: "12rem"
@@ -23,12 +24,6 @@ const FONT_SCALE = {
   md: "1rem",
   lg: "1.25rem",
   xl: "1.5rem"
-}
-
-const PANEL_WIDTH_SCALE = {
-  sm: "16rem",
-  md: "20rem",
-  lg: "24rem"
 }
 
 const MAIN_WIDTH_SCALE = {
@@ -59,8 +54,8 @@ export default class extends Controller {
     return {
       showCurrentDay: value("show_current_day", "true") === "true",
       showMyRole: value("show_my_role", "true") === "true",
-      eventPanelPosition: value("event_panel_position", "side"),
-      claimCardColumns: value("claim_card_columns", "2"),
+      canvasWidth: value("canvas_width", "1920"),
+      canvasHeight: value("canvas_height", "280"),
       headerAlign: value("header_align", "between"),
       cardGap: value("card_gap", "md"),
       daySectionGap: value("day_section_gap", "md"),
@@ -70,7 +65,6 @@ export default class extends Controller {
       titleFontSize: value("title_font_size", "lg"),
       metaFontSize: value("meta_font_size", "md"),
       resultFontSize: value("result_font_size", "lg"),
-      eventPanelWidth: value("event_panel_width", "md"),
       mainMaxWidth: value("main_max_width", "xl")
     }
   }
@@ -79,8 +73,6 @@ export default class extends Controller {
     const baseClass = "stream-view"
     const classNames = [
       baseClass,
-      `${baseClass}--events-${values.eventPanelPosition}`,
-      `${baseClass}--cols-${values.claimCardColumns}`,
       `${baseClass}--header-${values.headerAlign}`
     ]
 
@@ -95,6 +87,11 @@ export default class extends Controller {
   }
 
   applyCssVariables(values) {
+    const canvasWidth = Math.min(Math.max(parseInt(values.canvasWidth || "1920", 10), 1), 1920)
+    const canvasHeight = Math.min(Math.max(parseInt(values.canvasHeight || "280", 10), 1), 1080)
+
+    this.previewTarget.style.setProperty("--stream-canvas-width", `${canvasWidth}px`)
+    this.previewTarget.style.setProperty("--stream-canvas-height", `${canvasHeight}px`)
     this.previewTarget.style.setProperty("--stream-card-gap", SPACE_SCALE[values.cardGap])
     this.previewTarget.style.setProperty("--stream-day-section-gap", SPACE_SCALE[values.daySectionGap])
     this.previewTarget.style.setProperty("--stream-card-padding", SPACE_SCALE[values.cardPadding])
@@ -103,7 +100,6 @@ export default class extends Controller {
     this.previewTarget.style.setProperty("--stream-title-font-size", FONT_SCALE[values.titleFontSize])
     this.previewTarget.style.setProperty("--stream-meta-font-size", FONT_SCALE[values.metaFontSize])
     this.previewTarget.style.setProperty("--stream-result-font-size", FONT_SCALE[values.resultFontSize])
-    this.previewTarget.style.setProperty("--stream-event-panel-width", PANEL_WIDTH_SCALE[values.eventPanelWidth])
     this.previewTarget.style.setProperty("--stream-main-max-width", MAIN_WIDTH_SCALE[values.mainMaxWidth])
   }
 }

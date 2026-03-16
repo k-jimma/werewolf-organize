@@ -35,6 +35,8 @@ class BoardViewLayoutsController < ApplicationController
     permitted = params.permit(
       :show_current_day,
       :show_my_role,
+      :canvas_width,
+      :canvas_height,
       :event_panel_position,
       :claim_card_columns,
       :card_gap,
@@ -52,6 +54,8 @@ class BoardViewLayoutsController < ApplicationController
     ).to_h
     permitted["show_current_day"] = permitted["show_current_day"] == "true" if permitted.key?("show_current_day")
     permitted["show_my_role"] = permitted["show_my_role"] == "true" if permitted.key?("show_my_role")
+    permitted["canvas_width"] = permitted["canvas_width"].to_i if permitted.key?("canvas_width")
+    permitted["canvas_height"] = permitted["canvas_height"].to_i if permitted.key?("canvas_height")
     permitted
   end
 end

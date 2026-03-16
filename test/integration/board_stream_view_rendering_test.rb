@@ -17,7 +17,7 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
     )
 
     store.update_my_role!(role_definition_id: role.id)
-    store.upsert_claim(player_id: seer.id, role_type: "seer", role_setting_id: nil, day_number: 1, memo: "初日CO")
+    store.upsert_claim(player_id: seer.id, role_type: "seer", role_setting_id: nil, day_number: nil, memo: "初日CO")
     store.upsert_judge_result(
       day_number: 1,
       judge_type: "seer",
@@ -31,6 +31,7 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
 
     get view_board_path
 
+    assert_select "main.stream-view-page"
     assert_select ".stream-view__header"
     assert_select ".stream-role-card", count: 3
     assert_select ".stream-role-card__title", text: "占い師"
@@ -46,13 +47,27 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
     assert_select ".stream-event-card__value", text: "3. Carol"
     assert_select ".stream-event-card__value", text: "4. Dave"
     assert_select ".stream-view__meta-value", text: "3日目"
+    assert_select ".stream-view__title", count: 0
   end
 
-  test "stream view marks inactive days and dead status and supports gj" do
+  test "stream view applies configurable canvas size" do
+    get root_path
+    store = current_store
+    store.update_stream_layout!(
+      "canvas_width" => 1666,
+      "canvas_height" => 444
+    )
+
+    get view_board_path
+
+    assert_select ".stream-view[style*='--stream-canvas-width: 1666px']"
+    assert_select ".stream-view[style*='--stream-canvas-height: 444px']"
+  end
+
+  test "stream view shows death only on next day and hides empty cells" do
     get root_path
     store = current_store
     hunter = store.add_player(name: "Hana", number: 1, position: 1)
-    target = store.add_player(name: "Ivy", number: 2, position: 2)
 
     store.upsert_claim(player_id: hunter.id, role_type: "hunter", role_setting_id: nil, day_number: 3, memo: nil)
     store.upsert_event(event_type: "execution", day_number: 3, player_id: hunter.id, gj: false)
@@ -60,8 +75,8 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
 
     get view_board_path
 
-    assert_select ".stream-role-card__badge", text: "吊り済み"
-    assert_select ".stream-role-card__cell--inactive .stream-role-card__placeholder", text: "-"
+    assert_select ".stream-role-card__result--death", text: "吊り"
+    assert_select ".stream-role-card__target", text: "対象なし", count: 0
     assert_select ".stream-event-card__value", text: "GJ"
     assert_select ".stream-view__meta-value", text: "4日目"
   end

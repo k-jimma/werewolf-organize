@@ -79,11 +79,15 @@ module InMemory
       store = Store.new
 
       store.update_stream_layout!(
+        "canvas_width" => 1666,
+        "canvas_height" => 444,
         "claim_card_columns" => "3",
         "show_my_role" => "false",
         "block_order" => %w[claims header events]
       )
 
+      assert_equal 1666, store.current_stream_layout["canvas_width"]
+      assert_equal 444, store.current_stream_layout["canvas_height"]
       assert_equal 3, store.current_stream_layout["claim_card_columns"]
       assert_equal false, store.current_stream_layout["show_my_role"]
       assert_equal %w[claims header events], store.current_stream_layout["block_order"]
@@ -103,6 +107,14 @@ module InMemory
 
       assert_raises(ArgumentError) do
         store.update_stream_layout!("event_panel_position" => "left")
+      end
+
+      assert_raises(ArgumentError) do
+        store.update_stream_layout!("canvas_width" => 0)
+      end
+
+      assert_raises(ArgumentError) do
+        store.update_stream_layout!("canvas_height" => 1081)
       end
     end
 

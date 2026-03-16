@@ -82,19 +82,22 @@ module Board
 
       def claim_rows_for(role_type, judge_results_by_day_and_actor)
         claims_for(role_type).map do |claim|
+          death_event = earliest_death_event_by_player_id[claim.player_id]
+
           {
             player_id: claim.player_id,
             player_name: labeled_player(claim.player),
-            claim_day: claim.day_number,
-            dead_status: dead_status_for(claim.player_id),
             day_cells: DAY_COLUMNS.map do |day_number|
               result = judge_results_by_day_and_actor[[ day_number, claim.player_id ]]
+              target_player_name = target_player_name_for(claim.role_type, result)
+              death_status_label = death_status_for_day(death_event, day_number)
 
               {
                 day: day_number,
-                available: claim.day_number.present? && day_number >= claim.day_number,
-                target_player_name: labeled_player(result&.target_player),
-                result_label: result_label_for(result)
+                target_player_name: target_player_name,
+                result_label: result_label_for(result),
+                death_status_label: death_status_label,
+                visible: target_player_name.present? || death_status_label.present?
               }
             end
           }
@@ -157,11 +160,11 @@ module Board
                                                 end
       end
 
-      def dead_status_for(player_id)
-        death_event = earliest_death_event_by_player_id[player_id]
+      def death_status_for_day(death_event, day_number)
         return nil unless death_event
+        return nil unless day_number == death_event.day.number + 1
 
-        death_event.execution? ? "吊り済み" : "噛み済み"
+        death_event.execution? ? "吊り" : "噛み"
       end
 
       def result_label_for(result)
@@ -172,6 +175,20 @@ module Board
         return "GJ" if result.gj?
 
         "結果なし"
+      end
+
+      def target_player_name_for(role_type, result)
+        return nil unless result
+        return nil if role_type == "medium" && !result_present_for_view?(result)
+
+        labeled_player(result.target_player)
+      end
+
+      def result_present_for_view?(result)
+        return true if result.result_text.is_a?(String) && result.result_text.present?
+        return true if result.white? || result.black? || result.gj?
+
+        false
       end
 
       def labeled_player(player)
