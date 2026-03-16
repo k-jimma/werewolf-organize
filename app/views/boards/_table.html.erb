@@ -1,7 +1,21 @@
 <table class="board-table">
   <thead>
     <tr>
-      <th></th>
+      <th>
+        <%= form_with url: my_role_board_path, method: :patch, data: { controller: "autosubmit" } do %>
+          <label>
+            自分の役職
+            <select name="role_definition_id" data-action="autosubmit#submit">
+              <option value="">未設定</option>
+              <% game.role_definitions.sort_by(&:created_at).each do |role_definition| %>
+                <option value="<%= role_definition.id %>" <%= "selected" if game.my_role_definition_id == role_definition.id %>>
+                  <%= role_definition.name %>
+                </option>
+              <% end %>
+            </select>
+          </label>
+        <% end %>
+      </th>
       <th>CO</th>
       <% day_numbers.each do |day_number| %>
         <th><%= day_number %>日目</th>
