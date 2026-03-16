@@ -1,13 +1,18 @@
 <section class="<%= stream_view[:layout][:root_classes].join(" ") %>" style="<%= stream_view[:layout][:css_variables].map { |key, value| "#{key}: #{value}" }.join("; ") %>" data-stream-layout-preview-target="preview">
   <%= render "board_views/header", stream_view: stream_view %>
 
-  <div class="stream-view__body">
-    <section class="stream-view__main">
-      <% stream_view[:daily_claim_cards].each do |day_section| %>
-        <%= render "board_views/day_section", day_section: day_section %>
-      <% end %>
-    </section>
+  <section class="stream-view__claims">
+    <h2 class="stream-view__section-heading">CO欄</h2>
 
-    <%= render "board_views/events_panel", daily_events: stream_view[:daily_events] %>
-  </div>
+    <div class="stream-view__role-sections">
+      <% stream_view[:claim_role_sections].each do |role_section| %>
+        <%= render "board_views/role_section", role_section: role_section %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="stream-view__events">
+    <h2 class="stream-view__section-heading">吊り/噛み状況</h2>
+    <%= render "board_views/event_timeline", event_timeline: stream_view[:event_timeline] %>
+  </section>
 </section>

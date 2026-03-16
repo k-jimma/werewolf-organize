@@ -6,6 +6,8 @@ module Board
         "medium" => "霊能者",
         "hunter" => "騎士"
       }.freeze
+      DISPLAYED_ROLE_TYPES = %w[seer medium hunter].freeze
+      DAY_COLUMNS = (1..10).to_a.freeze
 
       def self.build(game, layout_override: nil)
         new(game, layout_override: layout_override).build
@@ -18,11 +20,11 @@ module Board
 
       def build
         {
-          current_day: game.current_day_number,
+          current_day: resolved_current_day,
           my_role: build_my_role,
           layout: StreamerLayout.build(resolved_layout),
-          daily_claim_cards: build_daily_claim_cards,
-          daily_events: build_daily_events
+          claim_role_sections: build_claim_role_sections,
+          event_timeline: build_event_timeline
         }
       end
 
@@ -46,72 +48,120 @@ module Board
         }
       end
 
-      def build_daily_claim_cards
-        claims = game.claims.sort_by { |claim| [ claim.player.position, claim.created_at ] }
-        current_day = game.current_day_number
-        death_event_by_player_id = earliest_death_event_by_player_id
-        judge_results_by_day_actor = game.judge_results.group_by { |result| [ result.day&.number, result.actor_player_id ] }
+      def resolved_current_day
+        completed_days = events_by_day.each_with_object([]) do |(day_number, events), days|
+          next unless execution_event_for(events)
+          next unless bite_event_for(events)
 
-        sections = Hash.new { |hash, key| hash[key] = [] }
-
-        claims.each do |claim|
-          next if claim.day_number.blank?
-
-          (claim.day_number..current_day).each do |day_number|
-            result = judge_results_by_day_actor[[ day_number, claim.player_id ]]&.last
-            sections[day_number] << {
-              player_id: claim.player_id,
-              player_name: labeled_player(claim.player),
-              claim_role_label: claim_role_label(claim),
-              claim_day: claim.day_number,
-              dead_status: dead_status_for(claim.player_id, day_number, death_event_by_player_id),
-              target_player_name: labeled_player(result&.target_player) || "対象なし",
-              result_label: result_label_for(result),
-              note: claim.memo.presence
-            }
-          end
+          days << day_number
         end
 
-        sections.keys.sort.map do |day|
+        return 1 if completed_days.empty?
+
+        completed_days.max + 1
+      end
+
+      def build_claim_role_sections
+        judge_results_by_day_and_actor = game.judge_results.each_with_object({}) do |result, grouped|
+          day_number = result.day&.number
+          next unless day_number.present?
+          next if day_number > DAY_COLUMNS.max
+
+          grouped[[ day_number, result.actor_player_id ]] = result
+        end
+
+        DISPLAYED_ROLE_TYPES.map do |role_type|
           {
-            day: day,
-            cards: sections[day]
+            role_type: role_type,
+            role_label: BUILTIN_ROLE_LABELS.fetch(role_type),
+            day_columns: DAY_COLUMNS,
+            rows: claim_rows_for(role_type, judge_results_by_day_and_actor)
           }
         end
       end
 
-      def build_daily_events
-        grouped = game.events.group_by { |event| event.day&.number }
-
-        grouped.keys.compact.sort.map do |day_number|
-          events = grouped[day_number]
+      def claim_rows_for(role_type, judge_results_by_day_and_actor)
+        claims_for(role_type).map do |claim|
           {
-            day: day_number,
-            executions: events.select(&:execution?).filter_map { |event| labeled_player(event.player) },
-            bites: events.select(&:bite?).map { |event| event.gj? ? "GJ" : labeled_player(event.player) }
+            player_id: claim.player_id,
+            player_name: labeled_player(claim.player),
+            claim_day: claim.day_number,
+            dead_status: dead_status_for(claim.player_id),
+            day_cells: DAY_COLUMNS.map do |day_number|
+              result = judge_results_by_day_and_actor[[ day_number, claim.player_id ]]
+
+              {
+                day: day_number,
+                available: claim.day_number.present? && day_number >= claim.day_number,
+                target_player_name: labeled_player(result&.target_player),
+                result_label: result_label_for(result)
+              }
+            end
           }
         end
+      end
+
+      def claims_for(role_type)
+        game.claims
+            .select { |claim| claim.role_type == role_type }
+            .sort_by { |claim| [ claim.player.position, claim.created_at ] }
+      end
+
+      def build_event_timeline
+        days = DAY_COLUMNS.map do |day_number|
+          events = events_by_day.fetch(day_number, [])
+          execution_event = execution_event_for(events)
+          bite_event = bite_event_for(events)
+
+          {
+            day: day_number,
+            execution_label: execution_event ? labeled_player(execution_event.player) : "なし",
+            bite_label: bite_label_for(bite_event)
+          }
+        end
+
+        {
+          day_columns: DAY_COLUMNS,
+          days: days
+        }
+      end
+
+      def events_by_day
+        @events_by_day ||= game.events
+                              .filter_map { |event| [ event.day&.number, event ] if event.day&.number.present? }
+                              .group_by(&:first)
+                              .transform_values { |pairs| pairs.map(&:last) }
+      end
+
+      def execution_event_for(events)
+        events.select(&:execution?).max_by(&:created_at)
+      end
+
+      def bite_event_for(events)
+        events.select(&:bite?).max_by(&:created_at)
+      end
+
+      def bite_label_for(event)
+        return "なし" unless event
+        return "GJ" if event.gj?
+
+        labeled_player(event.player)
       end
 
       def earliest_death_event_by_player_id
-        game.events
-            .select { |event| (event.execution? || event.bite?) && !event.gj? }
-            .group_by(&:player_id)
-            .transform_values { |events| events.min_by { |event| event.day.number } }
+        @earliest_death_event_by_player_id ||= game.events
+                                                .select { |event| (event.execution? || event.bite?) && !event.gj? }
+                                                .group_by(&:player_id)
+                                                .transform_values do |events|
+                                                  events.min_by { |event| [ event.day.number, event.created_at ] }
+                                                end
       end
 
-      def dead_status_for(player_id, day_number, death_event_by_player_id)
-        death_event = death_event_by_player_id[player_id]
+      def dead_status_for(player_id)
+        death_event = earliest_death_event_by_player_id[player_id]
         return nil unless death_event
-        return nil unless day_number > death_event.day.number
 
         death_event.execution? ? "吊り済み" : "噛み済み"
-      end
-
-      def claim_role_label(claim)
-        return claim.role_setting&.name.to_s if claim.role_type == "custom"
-
-        BUILTIN_ROLE_LABELS.fetch(claim.role_type, claim.role_type.to_s)
       end
 
       def result_label_for(result)

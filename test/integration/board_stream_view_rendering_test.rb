@@ -1,12 +1,13 @@
 require "test_helper"
 
 class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
-  test "stream view renders day sections cards and events" do
+  test "stream view renders fixed role sections and event timeline" do
     get root_path
     store = current_store
     seer = store.add_player(name: "Alice", number: 1, position: 1)
     target = store.add_player(name: "Bob", number: 2, position: 2)
     executed = store.add_player(name: "Carol", number: 3, position: 3)
+    bitten = store.add_player(name: "Dave", number: 4, position: 4)
     role = store.create_role_definition!(
       name: "占い師",
       alignment: "villager",
@@ -14,6 +15,7 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
       slots: 1,
       counts_as_wolf: false
     )
+
     store.update_my_role!(role_definition_id: role.id)
     store.upsert_claim(player_id: seer.id, role_type: "seer", role_setting_id: nil, day_number: 1, memo: "初日CO")
     store.upsert_judge_result(
@@ -25,31 +27,43 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
       result: "white"
     )
     store.upsert_event(event_type: "execution", day_number: 2, player_id: executed.id, gj: false)
-    store.set_current_day!(2)
+    store.upsert_event(event_type: "bite", day_number: 2, player_id: bitten.id, gj: false)
 
     get view_board_path
 
     assert_select ".stream-view__header"
-    assert_select ".stream-view__day-section", minimum: 1
-    assert_select ".stream-claim-card", minimum: 1
-    assert_select ".stream-claim-card__player", text: "1. Alice"
-    assert_select ".stream-claim-card__target", text: "対象: 2. Bob"
-    assert_select ".stream-claim-card__result", text: "結果: 白"
-    assert_select ".stream-view__events-panel", text: /3\. Carol/
+    assert_select ".stream-role-card", count: 3
+    assert_select ".stream-role-card__title", text: "占い師"
+    assert_select ".stream-role-card__title", text: "霊能者"
+    assert_select ".stream-role-card__title", text: "騎士"
+    assert_select ".stream-role-card__day-header", text: "1日目"
+    assert_select ".stream-role-card__day-header", text: "10日目"
+    assert_select ".stream-role-card__player-name", text: "1. Alice"
+    assert_select ".stream-role-card__target", text: "2. Bob"
+    assert_select ".stream-role-card__result", text: "白"
+    assert_select ".stream-event-card__day-title", text: "1日目"
+    assert_select ".stream-event-card__day-title", text: "10日目"
+    assert_select ".stream-event-card__value", text: "3. Carol"
+    assert_select ".stream-event-card__value", text: "4. Dave"
+    assert_select ".stream-view__meta-value", text: "3日目"
   end
 
-  test "stream view shows death badge after death day" do
+  test "stream view marks inactive days and dead status and supports gj" do
     get root_path
     store = current_store
-    medium = store.add_player(name: "Mia", number: 1, position: 1)
+    hunter = store.add_player(name: "Hana", number: 1, position: 1)
+    target = store.add_player(name: "Ivy", number: 2, position: 2)
 
-    store.upsert_claim(player_id: medium.id, role_type: "medium", role_setting_id: nil, day_number: 1, memo: nil)
-    store.upsert_event(event_type: "bite", day_number: 1, player_id: medium.id, gj: false)
-    store.set_current_day!(2)
+    store.upsert_claim(player_id: hunter.id, role_type: "hunter", role_setting_id: nil, day_number: 3, memo: nil)
+    store.upsert_event(event_type: "execution", day_number: 3, player_id: hunter.id, gj: false)
+    store.upsert_event(event_type: "bite", day_number: 3, player_id: nil, gj: true)
 
     get view_board_path
 
-    assert_select ".stream-claim-card__badge", text: "噛み済み"
+    assert_select ".stream-role-card__badge", text: "吊り済み"
+    assert_select ".stream-role-card__cell--inactive .stream-role-card__placeholder", text: "-"
+    assert_select ".stream-event-card__value", text: "GJ"
+    assert_select ".stream-view__meta-value", text: "4日目"
   end
 
   test "stream view applies layout classes from current layout settings" do

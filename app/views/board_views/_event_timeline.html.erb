@@ -1,0 +1,19 @@
+<article class="stream-event-card">
+  <div class="stream-event-card__scroller">
+    <div class="stream-event-card__grid">
+      <% event_timeline[:days].each do |day| %>
+        <section class="stream-event-card__day">
+          <h3 class="stream-event-card__day-title"><%= day[:day] %>日目</h3>
+          <div class="stream-event-card__item">
+            <span class="stream-event-card__label">吊り</span>
+            <span class="stream-event-card__value"><%= day[:execution_label] %></span>
+          </div>
+          <div class="stream-event-card__item">
+            <span class="stream-event-card__label">噛み</span>
+            <span class="stream-event-card__value"><%= day[:bite_label] %></span>
+          </div>
+        </section>
+      <% end %>
+    </div>
+  </div>
+</article>

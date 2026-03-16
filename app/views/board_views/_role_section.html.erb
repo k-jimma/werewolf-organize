@@ -1,0 +1,42 @@
+<article class="stream-role-card">
+  <header class="stream-role-card__header">
+    <h3 class="stream-role-card__title"><%= role_section[:role_label] %></h3>
+  </header>
+
+  <div class="stream-role-card__scroller">
+    <div class="stream-role-card__grid">
+      <div class="stream-role-card__corner">CO者</div>
+
+      <% role_section[:day_columns].each do |day_number| %>
+        <div class="stream-role-card__day-header"><%= day_number %>日目</div>
+      <% end %>
+
+      <% if role_section[:rows].empty? %>
+        <div class="stream-role-card__player stream-role-card__player--empty">COなし</div>
+        <% role_section[:day_columns].each do |_day_number| %>
+          <div class="stream-role-card__cell stream-role-card__cell--empty">未入力</div>
+        <% end %>
+      <% else %>
+        <% role_section[:rows].each do |row| %>
+          <div class="stream-role-card__player">
+            <span class="stream-role-card__player-name"><%= row[:player_name] %></span>
+            <% if row[:dead_status].present? %>
+              <span class="stream-role-card__badge"><%= row[:dead_status] %></span>
+            <% end %>
+          </div>
+
+          <% row[:day_cells].each do |cell| %>
+            <div class="stream-role-card__cell <%= "stream-role-card__cell--inactive" unless cell[:available] %>">
+              <% if cell[:available] %>
+                <span class="stream-role-card__target"><%= cell[:target_player_name] || "対象なし" %></span>
+                <span class="stream-role-card__result"><%= cell[:result_label] %></span>
+              <% else %>
+                <span class="stream-role-card__placeholder">-</span>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</article>

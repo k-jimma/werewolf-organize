@@ -20,6 +20,9 @@
 }
 
 .board-layout-editor__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 20px;
 }
 
@@ -114,97 +117,86 @@
   font-weight: 700;
 }
 
-.stream-view__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, var(--stream-event-panel-width));
-  gap: 24px;
+.stream-view__claims,
+.stream-view__events {
+  margin-top: 24px;
 }
 
-.stream-view__main {
+.stream-view__section-heading {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+}
+
+.stream-view__role-sections {
   display: flex;
   flex-direction: column;
   gap: var(--stream-day-section-gap);
-  min-width: 0;
 }
 
-.stream-view__day-section {
-  padding: 16px;
-  border-radius: 18px;
+.stream-role-card,
+.stream-event-card {
+  padding: var(--stream-card-padding);
+  border-radius: var(--stream-card-radius);
   background: linear-gradient(180deg, #fffdf7 0%, #f4efe2 100%);
   box-shadow: 0 10px 24px rgba(33, 28, 17, 0.08);
 }
 
-.stream-view__day-heading,
-.stream-view__events-heading {
-  margin: 0 0 12px;
+.stream-role-card__header {
+  margin-bottom: 12px;
 }
 
-.stream-view__card-grid {
+.stream-role-card__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.stream-role-card__scroller,
+.stream-event-card__scroller {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.stream-role-card__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(170px, 2fr) repeat(10, minmax(110px, 1fr));
   gap: var(--stream-card-gap);
+  min-width: 1280px;
 }
 
-.stream-view--cols-1 .stream-view__card-grid {
-  grid-template-columns: minmax(0, 1fr);
+.stream-role-card__corner,
+.stream-role-card__day-header,
+.stream-role-card__player,
+.stream-role-card__cell {
+  padding: 12px;
+  border: 1px solid #eadfca;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
 }
 
-.stream-view--cols-2 .stream-view__card-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.stream-role-card__corner,
+.stream-role-card__day-header {
+  font-weight: 700;
+  background: #f5ecd8;
 }
 
-.stream-view--cols-3 .stream-view__card-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.stream-claim-card {
+.stream-role-card__player {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  min-height: var(--stream-card-min-height);
-  padding: var(--stream-card-padding);
-  border-radius: var(--stream-card-radius);
-  background: #fff;
-  border: 1px solid #eadfca;
-}
-
-.stream-claim-card--dead {
-  background: #f3ecec;
-  border-color: #d9b8b8;
-}
-
-.stream-claim-card__header,
-.stream-claim-card__footer {
-  display: flex;
+  gap: 8px;
   justify-content: space-between;
-  gap: 12px;
 }
 
-.stream-claim-card__player,
-.stream-claim-card__role,
-.stream-claim-card__target,
-.stream-claim-card__result {
-  margin: 0;
-}
-
-.stream-claim-card__player {
+.stream-role-card__player-name {
   font-weight: 700;
 }
 
-.stream-claim-card__role,
-.stream-claim-card__footer,
-.stream-view__events-day p {
+.stream-role-card__player--empty {
+  justify-content: center;
   color: #605847;
 }
 
-.stream-claim-card__result {
-  font-size: var(--stream-result-font-size);
-  font-weight: 700;
-  color: #8c2f2f;
-}
-
-.stream-claim-card__badge {
+.stream-role-card__badge {
   align-self: flex-start;
   padding: 4px 8px;
   border-radius: 999px;
@@ -213,24 +205,79 @@
   font-size: 0.75rem;
 }
 
-.stream-view__events-panel {
-  align-self: start;
-  padding: 16px;
-  border-radius: 18px;
-  background: #f7f4ec;
-  border: 1px solid #e0d8c7;
+.stream-role-card__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: var(--stream-card-min-height);
 }
 
-.stream-view__events-day + .stream-view__events-day {
-  margin-top: 12px;
+.stream-role-card__cell--inactive {
+  background: #f4f0e6;
+  color: #8b816f;
 }
 
-.stream-view--events-bottom .stream-view__body {
-  grid-template-columns: minmax(0, 1fr);
+.stream-role-card__cell--empty {
+  justify-content: center;
+  color: #8b816f;
 }
 
-.stream-view--events-bottom .stream-view__events-panel {
-  order: 2;
+.stream-role-card__target,
+.stream-event-card__value {
+  overflow-wrap: anywhere;
+}
+
+.stream-role-card__result {
+  font-size: var(--stream-result-font-size);
+  font-weight: 700;
+  color: #8c2f2f;
+}
+
+.stream-role-card__placeholder {
+  font-size: 1.25rem;
+  color: #8b816f;
+}
+
+.stream-event-card__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(130px, 1fr));
+  gap: var(--stream-card-gap);
+  min-width: 1400px;
+}
+
+.stream-event-card__day {
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 10px;
+  min-height: var(--stream-card-min-height);
+  padding: 12px;
+  border: 1px solid #eadfca;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.stream-event-card__day-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.stream-event-card__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8f4ea;
+}
+
+.stream-event-card__label {
+  font-size: 0.75rem;
+  color: #62553a;
+}
+
+.stream-event-card__value {
+  font-weight: 700;
 }
 
 .stream-view--hide-current-day .stream-view__meta-card--current-day,
@@ -247,41 +294,18 @@
 }
 
 @media (max-width: 960px) {
-  .stream-view__body,
-  .stream-view--events-bottom .stream-view__body {
+  .board-layout-editor__body {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stream-view--cols-3 .stream-view__card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .board-layout-editor__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .stream-view {
     padding: 16px;
   }
 
   .stream-view__header,
-  .stream-claim-card__header,
-  .stream-claim-card__footer {
+  .board-layout-editor__header {
     flex-direction: column;
-  }
-
-  .stream-view__card-grid,
-  .stream-view--cols-2 .stream-view__card-grid,
-  .stream-view--cols-3 .stream-view__card-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stream-claim-card,
-  .stream-view__day-section,
-  .stream-view__events-panel {
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
 }
