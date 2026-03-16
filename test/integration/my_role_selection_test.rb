@@ -51,7 +51,7 @@ class MyRoleSelectionTest < ActionDispatch::IntegrationTest
     patch my_role_board_path, params: { role_definition_id: role_definition.id }
     get view_board_path
 
-    assert_includes response.body, "あなたの役職"
+    assert_includes response.body, "役職"
     assert_includes response.body, "占い師"
   end
 

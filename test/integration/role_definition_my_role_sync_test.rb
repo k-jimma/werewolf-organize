@@ -22,7 +22,13 @@ class RoleDefinitionMyRoleSyncTest < ActionDispatch::IntegrationTest
   test "board header exposes links to stream view and layout editor" do
     get board_path
 
-    assert_select "a[href='#{view_board_path}']", text: "配信用ビュー表示"
+    assert_select "a[href='#{view_board_path}'][target='_blank'][rel='noopener']", text: "配信用ビュー表示"
     assert_select "a[href='/board/view/layout']", text: "レイアウト編集"
+  end
+
+  test "layout editor exposes link to stream view in separate window" do
+    get "/board/view/layout"
+
+    assert_select "a[href='#{view_board_path}'][target='_blank'][rel='noopener']", text: "配信用ビューを別ウィンドウで開く"
   end
 end

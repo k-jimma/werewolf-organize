@@ -4,6 +4,9 @@
       <h1>配信用レイアウト編集</h1>
       <p>フォームで設定を変え、右側プレビューで見え方を確認します。</p>
     </div>
+    <div class="board-layout-editor__actions">
+      <%= link_to "配信用ビューを別ウィンドウで開く", view_board_path, class: "button", target: "_blank", rel: "noopener" %>
+    </div>
   </header>
 
   <div class="board-layout-editor__body">
@@ -19,7 +22,7 @@
             </select>
           </label>
           <label>
-            あなたの役職
+            役職
             <select name="show_my_role">
               <option value="true" <%= "selected" if stream_layout["show_my_role"] %>>表示</option>
               <option value="false" <%= "selected" unless stream_layout["show_my_role"] %>>非表示</option>

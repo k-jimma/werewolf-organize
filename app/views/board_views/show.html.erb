@@ -1,3 +1,9 @@
-<main>
-  <%= render "stream_view", stream_view: @stream_view %>
+<main
+  data-controller="stream-view-polling"
+  data-stream-view-polling-url-value="<%= view_content_board_path %>"
+  data-stream-view-polling-interval-value="2000"
+>
+  <div data-stream-view-polling-target="container">
+    <%= render "stream_view", stream_view: @stream_view %>
+  </div>
 </main>

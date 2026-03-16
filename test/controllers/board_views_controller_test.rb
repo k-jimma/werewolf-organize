@@ -27,10 +27,25 @@ class BoardViewsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "配信用ビュー"
-    assert_includes response.body, "あなたの役職"
+    assert_includes response.body, "役職"
     assert_includes response.body, "占い師"
     assert_includes response.body, "対象: 2. Bob"
     assert_includes response.body, "結果: 白"
+    assert_includes response.body, "data-controller=\"stream-view-polling\""
+    assert_includes response.body, view_content_board_path
+  end
+
+  test "content returns stream view partial" do
+    store = current_store_from_fresh_session
+    seer = store.add_player(name: "Alice", number: 1, position: 1)
+
+    store.upsert_claim(player_id: seer.id, role_type: "seer", role_setting_id: nil, day_number: 1, memo: nil)
+
+    get view_content_board_path
+
+    assert_response :success
+    assert_includes response.body, "stream-view"
+    assert_includes response.body, "1. Alice"
   end
 
   private
