@@ -9,20 +9,20 @@
 .stream-view {
   --stream-canvas-width: 1920px;
   --stream-canvas-height: 280px;
-  --stream-card-gap: 0.35rem;
-  --stream-day-section-gap: 0.35rem;
-  --stream-card-padding: 0.35rem;
-  --stream-card-radius: 0.6rem;
-  --stream-card-min-height: 3rem;
+  --stream-card-gap: 0.28rem;
+  --stream-day-section-gap: 0.22rem;
+  --stream-card-padding: 0.22rem;
+  --stream-card-radius: 0.45rem;
+  --stream-card-min-height: 2.4rem;
   --stream-title-font-size: 0.9rem;
-  --stream-meta-font-size: 0.9rem;
-  --stream-result-font-size: 0.78rem;
+  --stream-meta-font-size: 0.8rem;
+  --stream-result-font-size: 0.72rem;
   --stream-main-max-width: 1920px;
   box-sizing: border-box;
   width: var(--stream-canvas-width);
   height: var(--stream-canvas-height);
   margin: 0;
-  padding: 8px 12px;
+  padding: 4px 10px 3px;
   overflow: hidden;
   color: #f7f7f2;
   background: transparent;
@@ -100,44 +100,47 @@
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 6px;
+  margin-bottom: 2px;
 }
 
 .stream-view__meta {
   display: flex;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .stream-view__meta-card {
   min-width: 92px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  padding: 3px 7px;
+  border-radius: 8px;
   background: rgba(9, 19, 25, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .stream-view__meta-label {
   display: block;
-  margin-bottom: 2px;
-  font-size: 0.64rem;
+  margin-bottom: 0;
+  font-size: 0.58rem;
+  line-height: 1.05;
   color: rgba(247, 247, 242, 0.72);
 }
 
 .stream-view__meta-value {
   font-size: var(--stream-meta-font-size);
   font-weight: 700;
+  line-height: 1.05;
 }
 
 .stream-view__claims,
 .stream-view__events {
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .stream-view__section-heading {
-  margin: 0 0 4px;
-  font-size: 0.72rem;
+  margin: 0 0 2px;
+  font-size: 0.64rem;
+  line-height: 1;
   letter-spacing: 0.05em;
   color: rgba(247, 247, 242, 0.78);
 }
@@ -157,12 +160,13 @@
 }
 
 .stream-role-card__header {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .stream-role-card__title {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
+  line-height: 1;
   letter-spacing: 0.04em;
 }
 
@@ -183,9 +187,9 @@
 .stream-role-card__cell {
   min-width: 0;
   min-height: 0;
-  padding: 4px 6px;
+  padding: 2px 5px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
 }
 
@@ -194,7 +198,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6rem;
+  font-size: 0.54rem;
+  line-height: 1;
   font-weight: 700;
   color: rgba(247, 247, 242, 0.78);
 }
@@ -207,7 +212,8 @@
 
 .stream-role-card__player-name {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
+  line-height: 1;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -223,8 +229,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 24px;
+  gap: 3px;
+  min-height: 18px;
 }
 
 .stream-role-card__cell--empty {
@@ -242,7 +248,8 @@
 .stream-role-card__target {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.58rem;
+  font-size: 0.52rem;
+  line-height: 1;
   color: rgba(247, 247, 242, 0.82);
 }
 
@@ -266,36 +273,39 @@
 .stream-event-card__day {
   display: grid;
   grid-template-rows: auto 1fr 1fr;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding: 4px 6px;
+  padding: 2px 5px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
 }
 
 .stream-event-card__day-title {
   margin: 0;
-  font-size: 0.6rem;
+  font-size: 0.54rem;
+  line-height: 1;
 }
 
 .stream-event-card__item {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
   min-width: 0;
-  padding: 3px 4px;
-  border-radius: 6px;
+  padding: 2px 4px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .stream-event-card__label {
-  font-size: 0.54rem;
+  font-size: 0.5rem;
+  line-height: 1;
   color: rgba(247, 247, 242, 0.65);
 }
 
 .stream-event-card__value {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
+  line-height: 1.05;
   font-weight: 700;
 }
 
