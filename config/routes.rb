@@ -16,6 +16,9 @@ Rails.application.routes.draw do
     patch :day, to: "boards#update_day"
     patch :rules, to: "boards#update_rules"
     patch :my_role, to: "my_role_settings#update"
+    get :view, to: "board_views#show"
+    get "view/layout", to: "board_view_layouts#show"
+    patch "view/layout", to: "board_view_layouts#update"
     post :reset, to: "boards#reset"
 
     resources :layouts, only: [ :index, :show ]
