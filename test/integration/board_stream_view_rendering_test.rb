@@ -38,6 +38,22 @@ class BoardStreamViewRenderingTest < ActionDispatch::IntegrationTest
     assert_select ".stream-view__events-panel", text: /3\. Carol/
   end
 
+  test "stream view applies layout classes from current layout settings" do
+    get root_path
+    store = current_store
+    store.update_stream_layout!(
+      "claim_card_columns" => 3,
+      "event_panel_position" => "bottom",
+      "show_current_day" => false,
+      "show_my_role" => false,
+      "header_align" => "stack"
+    )
+
+    get view_board_path
+
+    assert_select ".stream-view.stream-view--cols-3.stream-view--events-bottom.stream-view--hide-current-day.stream-view--hide-my-role.stream-view--header-stack"
+  end
+
   private
 
   def current_store

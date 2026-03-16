@@ -1,13 +1,13 @@
-<main class="<%= stream_view[:layout][:root_classes].join(" ") %>" style="<%= stream_view[:layout][:css_variables].map { |key, value| "#{key}: #{value}" }.join("; ") %>">
-  <%= render "header", stream_view: stream_view %>
+<section class="<%= stream_view[:layout][:root_classes].join(" ") %>" style="<%= stream_view[:layout][:css_variables].map { |key, value| "#{key}: #{value}" }.join("; ") %>">
+  <%= render "board_views/header", stream_view: stream_view %>
 
   <div class="stream-view__body">
     <section class="stream-view__main">
       <% stream_view[:daily_claim_cards].each do |day_section| %>
-        <%= render "day_section", day_section: day_section %>
+        <%= render "board_views/day_section", day_section: day_section %>
       <% end %>
     </section>
 
-    <%= render "events_panel", daily_events: stream_view[:daily_events] %>
+    <%= render "board_views/events_panel", daily_events: stream_view[:daily_events] %>
   </div>
-</main>
+</section>

@@ -8,6 +8,9 @@ class BoardViewLayoutsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "配信用レイアウト編集"
+    assert_includes response.body, "プレビュー"
+    assert_includes response.body, "COカード列数"
+    assert_includes response.body, "block_order[]"
   end
 
   test "update stores selected layout value" do
@@ -18,6 +21,37 @@ class BoardViewLayoutsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/board/view/layout"
     assert_equal 3, store.current_stream_layout["claim_card_columns"]
+  end
+
+  test "update stores multiple layout values" do
+    get "/board/view/layout"
+    store = current_store
+
+    patch "/board/view/layout", params: {
+      show_current_day: "false",
+      show_my_role: "false",
+      event_panel_position: "bottom",
+      claim_card_columns: "3",
+      block_order: %w[claims header events],
+      card_gap: "lg",
+      day_section_gap: "sm",
+      card_padding: "lg",
+      card_radius: "sm",
+      card_min_height: "lg",
+      header_align: "stack",
+      title_font_size: "xl",
+      meta_font_size: "sm",
+      result_font_size: "xl",
+      event_panel_width: "lg",
+      main_max_width: "full"
+    }
+
+    assert_redirected_to "/board/view/layout"
+    assert_equal false, store.current_stream_layout["show_current_day"]
+    assert_equal false, store.current_stream_layout["show_my_role"]
+    assert_equal "bottom", store.current_stream_layout["event_panel_position"]
+    assert_equal %w[claims header events], store.current_stream_layout["block_order"]
+    assert_equal "full", store.current_stream_layout["main_max_width"]
   end
 
   test "update returns validation error for invalid input on turbo request" do

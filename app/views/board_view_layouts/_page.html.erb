@@ -1,19 +1,174 @@
-<main id="board-view-layout-page">
-  <h1>配信用レイアウト編集</h1>
-  <p>現在日: <%= game.current_day_number %>日目</p>
-  <p>現在の列数設定: <%= stream_layout["claim_card_columns"] %></p>
+<main id="board-view-layout-page" class="board-layout-editor">
+  <header class="board-layout-editor__header">
+    <div>
+      <h1>配信用レイアウト編集</h1>
+      <p>フォームで設定を変え、右側プレビューで見え方を確認します。</p>
+    </div>
+  </header>
 
-  <%= form_with url: "/board/view/layout", method: :patch do %>
-    <label>
-      COカード列数
-      <select name="claim_card_columns">
-        <% [1, 2, 3].each do |count| %>
-          <option value="<%= count %>" <%= "selected" if stream_layout["claim_card_columns"] == count %>><%= count %>列</option>
-        <% end %>
-      </select>
-    </label>
-    <button type="submit">更新</button>
-  <% end %>
+  <div class="board-layout-editor__body">
+    <section class="board-layout-editor__form-panel">
+      <%= form_with url: "/board/view/layout", method: :patch, class: "board-layout-editor__form" do %>
+        <div class="board-layout-editor__group">
+          <h2>表示切り替え</h2>
+          <label>
+            現在日
+            <select name="show_current_day">
+              <option value="true" <%= "selected" if stream_layout["show_current_day"] %>>表示</option>
+              <option value="false" <%= "selected" unless stream_layout["show_current_day"] %>>非表示</option>
+            </select>
+          </label>
+          <label>
+            あなたの役職
+            <select name="show_my_role">
+              <option value="true" <%= "selected" if stream_layout["show_my_role"] %>>表示</option>
+              <option value="false" <%= "selected" unless stream_layout["show_my_role"] %>>非表示</option>
+            </select>
+          </label>
+        </div>
 
-  <p>レイアウト編集UIはこの画面に実装していきます。</p>
+        <div class="board-layout-editor__group">
+          <h2>配置</h2>
+          <label>
+            吊り/噛みパネル位置
+            <select name="event_panel_position">
+              <% [["右サイド", "side"], ["下段", "bottom"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["event_panel_position"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            COカード列数
+            <select name="claim_card_columns">
+              <% [1, 2, 3].each do |count| %>
+                <option value="<%= count %>" <%= "selected" if stream_layout["claim_card_columns"] == count %>><%= count %>列</option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+
+        <div class="board-layout-editor__group">
+          <h2>ブロック順</h2>
+          <% order_options = [["ヘッダー", "header"], ["COカード", "claims"], ["吊り/噛み", "events"]] %>
+          <% stream_layout["block_order"].each_with_index do |value, index| %>
+            <label>
+              <%= index + 1 %>番目
+              <select name="block_order[]">
+                <% order_options.each do |label, option_value| %>
+                  <option value="<%= option_value %>" <%= "selected" if value == option_value %>><%= label %></option>
+                <% end %>
+              </select>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="board-layout-editor__group">
+          <h2>カードと余白</h2>
+          <label>
+            カード間隔
+            <select name="card_gap">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["card_gap"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            日セクション間余白
+            <select name="day_section_gap">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["day_section_gap"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            カード内余白
+            <select name="card_padding">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["card_padding"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            カード角丸
+            <select name="card_radius">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["card_radius"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            カード最小高さ
+            <select name="card_min_height">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["card_min_height"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+
+        <div class="board-layout-editor__group">
+          <h2>文字と幅</h2>
+          <label>
+            ヘッダー寄せ方
+            <select name="header_align">
+              <% [["左寄せ", "start"], ["左右配置", "between"], ["縦積み", "stack"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["header_align"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            タイトル文字サイズ
+            <select name="title_font_size">
+              <% [["中", "md"], ["大", "lg"], ["特大", "xl"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["title_font_size"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            補助文字サイズ
+            <select name="meta_font_size">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["meta_font_size"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            結果文字サイズ
+            <select name="result_font_size">
+              <% [["中", "md"], ["大", "lg"], ["特大", "xl"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["result_font_size"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            イベントパネル幅
+            <select name="event_panel_width">
+              <% [["小", "sm"], ["中", "md"], ["大", "lg"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["event_panel_width"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>
+            メイン最大幅
+            <select name="main_max_width">
+              <% [["広め", "lg"], ["標準", "xl"], ["全幅", "full"]].each do |label, value| %>
+                <option value="<%= value %>" <%= "selected" if stream_layout["main_max_width"] == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+
+        <div class="board-layout-editor__actions">
+          <button type="submit">保存</button>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="board-layout-editor__preview-panel">
+      <h2>プレビュー</h2>
+      <div class="board-layout-editor__preview">
+        <%= render "board_views/stream_view", stream_view: stream_view %>
+      </div>
+    </section>
+  </div>
 </main>

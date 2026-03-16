@@ -7,19 +7,20 @@ module Board
         "hunter" => "騎士"
       }.freeze
 
-      def self.build(game)
-        new(game).build
+      def self.build(game, layout_override: nil)
+        new(game, layout_override: layout_override).build
       end
 
-      def initialize(game)
+      def initialize(game, layout_override: nil)
         @game = game
+        @layout_override = layout_override
       end
 
       def build
         {
           current_day: game.current_day_number,
           my_role: build_my_role,
-          layout: StreamerLayout.build(game.stream_layout),
+          layout: StreamerLayout.build(resolved_layout),
           daily_claim_cards: build_daily_claim_cards,
           daily_events: build_daily_events
         }
@@ -27,7 +28,13 @@ module Board
 
       private
 
-      attr_reader :game
+      attr_reader :game, :layout_override
+
+      def resolved_layout
+        return game.stream_layout unless layout_override
+
+        game.stream_layout.to_h.merge(layout_override.to_h)
+      end
 
       def build_my_role
         role_definition = game.role_definitions.find { |role| role.id == game.my_role_definition_id }
