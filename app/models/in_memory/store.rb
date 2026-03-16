@@ -38,7 +38,8 @@ module InMemory
 
   class Game < Entity
     attr_accessor :user_id, :title, :rule_memo, :current_day_number,
-                  :allow_consecutive_guard, :allow_no_bite, :allow_self_bite
+                  :allow_consecutive_guard, :allow_no_bite, :allow_self_bite,
+                  :my_role_definition_id
 
     def initialize(store:, **attrs)
       super(store: store, **attrs)
