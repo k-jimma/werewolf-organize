@@ -1,4 +1,4 @@
-<main id="board-view-layout-page" class="board-layout-editor">
+<main id="board-view-layout-page" class="board-layout-editor" data-controller="stream-layout-preview">
   <header class="board-layout-editor__header">
     <div>
       <h1>配信用レイアウト編集</h1>
@@ -8,7 +8,7 @@
 
   <div class="board-layout-editor__body">
     <section class="board-layout-editor__form-panel">
-      <%= form_with url: "/board/view/layout", method: :patch, class: "board-layout-editor__form" do %>
+      <%= form_with url: "/board/view/layout", method: :patch, class: "board-layout-editor__form", data: { stream_layout_preview_target: "form", action: "input->stream-layout-preview#preview change->stream-layout-preview#preview" } do %>
         <div class="board-layout-editor__group">
           <h2>表示切り替え</h2>
           <label>

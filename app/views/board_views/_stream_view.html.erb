@@ -1,4 +1,4 @@
-<section class="<%= stream_view[:layout][:root_classes].join(" ") %>" style="<%= stream_view[:layout][:css_variables].map { |key, value| "#{key}: #{value}" }.join("; ") %>">
+<section class="<%= stream_view[:layout][:root_classes].join(" ") %>" style="<%= stream_view[:layout][:css_variables].map { |key, value| "#{key}: #{value}" }.join("; ") %>" data-stream-layout-preview-target="preview">
   <%= render "board_views/header", stream_view: stream_view %>
 
   <div class="stream-view__body">
