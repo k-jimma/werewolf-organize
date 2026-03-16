@@ -30,6 +30,19 @@
 - ルール設定の疑似ラジオ風トグルボタン
 - モバイル幅でのプレイヤー一覧レイアウト崩れ対策
 
+### 配信者向け機能（DBなし試作版）
+- 盤面左上セルからの「自分の役職」設定
+- `/board/view` での配信用表示
+- 日別COカード表示
+  - CO者
+  - CO役職
+  - 対象者
+  - 結果内容
+  - 死亡状態
+- 吊り/噛み状況パネル
+- `/board/view/layout` でのレイアウト編集
+- レイアウト変更の即時プレビュー
+
 ## 品質面（ポートフォリオ観点）
 
 ### セッション分離
@@ -69,15 +82,19 @@
 - `BoardsController` が画面表示と主要更新を統括
 - 機能別Controller（players/events/claims/judge_results 等）で操作を受け付け
 - `InMemory::Store` がドメイン状態を保持
-- `Board::Registration::*` / `AutoSupport::Builder` が表示用集約データを構築
+- `Board::Registration::*` / `AutoSupport::Builder` / `Board::View::*` が表示用集約データを構築
 - Turbo Streamで `board-table`, `players-list`, `board-support` を部分更新
 
 ## 画面・ルーティング
 
 - メイン画面: `/`（`boards#show`）
+- 配信用表示: `/board/view`
+- 配信レイアウト編集: `/board/view/layout`
 - 主要更新:
   - `PATCH /board/day`
   - `PATCH /board/rules`
+  - `PATCH /board/my_role`
+  - `PATCH /board/view/layout`
   - `POST /board/reset`
   - `POST /board/events`
   - `POST/PATCH /board/claims`
@@ -102,8 +119,13 @@ bin/brakeman --no-pager
 
 ## 今後のロードマップ
 
-- 配信者向け機能の実装（公開ビュー、レイアウト編集）
-- その段階でDB・認証・課金を導入（無料版は登録不要を維持）
+- 配信者向け機能の強化
+  - 即時プレビューのsystem test安定化
+  - レイアウト編集項目の追加調整
+  - 公開ビューの見た目改善
+- その次の段階でDB・認証・課金を導入
+  - 無料版は登録不要を維持
+  - 配信者向け保存機能は有料機能として切り分け
 
 ## 補足
 
