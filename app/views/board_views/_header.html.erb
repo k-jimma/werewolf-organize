@@ -1,0 +1,16 @@
+<header class="stream-view__header">
+  <div class="stream-view__title-group">
+    <h1 class="stream-view__title">配信用ビュー</h1>
+  </div>
+
+  <div class="stream-view__meta">
+    <div class="stream-view__meta-card stream-view__meta-card--current-day">
+      <span class="stream-view__meta-label">現在日</span>
+      <span class="stream-view__meta-value"><%= stream_view[:current_day] %>日目</span>
+    </div>
+    <div class="stream-view__meta-card stream-view__meta-card--my-role">
+      <span class="stream-view__meta-label">あなたの役職</span>
+      <span class="stream-view__meta-value"><%= stream_view[:my_role][:role_name] %></span>
+    </div>
+  </div>
+</header>

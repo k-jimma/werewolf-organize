@@ -1,0 +1,9 @@
+<section class="stream-view__day-section">
+  <h2 class="stream-view__day-heading"><%= day_section[:day] %>日目</h2>
+
+  <div class="stream-view__card-grid">
+    <% day_section[:cards].each do |card| %>
+      <%= render "claim_card", card: card %>
+    <% end %>
+  </div>
+</section>

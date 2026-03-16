@@ -1,5 +1,5 @@
 class BoardViewsController < ApplicationController
   def show
-    @game = current_game
+    @stream_view = Board::View::Streamer.build(current_game)
   end
 end

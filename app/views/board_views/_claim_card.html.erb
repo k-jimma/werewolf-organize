@@ -1,0 +1,23 @@
+<article class="stream-claim-card <%= "stream-claim-card--dead" if card[:dead_status].present? %>">
+  <header class="stream-claim-card__header">
+    <div>
+      <p class="stream-claim-card__player"><%= card[:player_name] %></p>
+      <p class="stream-claim-card__role"><%= card[:claim_role_label] %></p>
+    </div>
+    <% if card[:dead_status].present? %>
+      <span class="stream-claim-card__badge"><%= card[:dead_status] %></span>
+    <% end %>
+  </header>
+
+  <div class="stream-claim-card__body">
+    <p class="stream-claim-card__target">対象: <%= card[:target_player_name] %></p>
+    <p class="stream-claim-card__result">結果: <%= card[:result_label] %></p>
+  </div>
+
+  <footer class="stream-claim-card__footer">
+    <span>CO日: <%= card[:claim_day] %>日目</span>
+    <% if card[:note].present? %>
+      <span><%= card[:note] %></span>
+    <% end %>
+  </footer>
+</article>

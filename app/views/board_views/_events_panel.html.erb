@@ -1,0 +1,11 @@
+<aside class="stream-view__events-panel">
+  <h2 class="stream-view__events-heading">吊り/噛み状況</h2>
+
+  <% daily_events.each do |day_events| %>
+    <section class="stream-view__events-day">
+      <h3><%= day_events[:day] %>日目</h3>
+      <p>吊り: <%= day_events[:executions].presence&.join(", ") || "なし" %></p>
+      <p>噛み: <%= day_events[:bites].presence&.join(", ") || "なし" %></p>
+    </section>
+  <% end %>
+</aside>

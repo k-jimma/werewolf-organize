@@ -1,0 +1,223 @@
+.stream-view {
+  --stream-card-gap: 1rem;
+  --stream-day-section-gap: 1rem;
+  --stream-card-padding: 1rem;
+  --stream-card-radius: 1rem;
+  --stream-card-min-height: 10rem;
+  --stream-title-font-size: 1.25rem;
+  --stream-meta-font-size: 1rem;
+  --stream-result-font-size: 1.25rem;
+  --stream-event-panel-width: 20rem;
+  --stream-main-max-width: 80rem;
+  max-width: var(--stream-main-max-width);
+  margin: 0 auto;
+  padding: 24px;
+  color: #192126;
+}
+
+.stream-view__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stream-view__title {
+  margin: 0;
+  font-size: var(--stream-title-font-size);
+}
+
+.stream-view__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stream-view__meta-card {
+  min-width: 140px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8f0d9 0%, #eeddb8 100%);
+  box-shadow: 0 8px 20px rgba(61, 49, 22, 0.08);
+}
+
+.stream-view__meta-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  color: #62553a;
+}
+
+.stream-view__meta-value {
+  font-size: var(--stream-meta-font-size);
+  font-weight: 700;
+}
+
+.stream-view__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, var(--stream-event-panel-width));
+  gap: 24px;
+}
+
+.stream-view__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stream-day-section-gap);
+  min-width: 0;
+}
+
+.stream-view__day-section {
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f4efe2 100%);
+  box-shadow: 0 10px 24px rgba(33, 28, 17, 0.08);
+}
+
+.stream-view__day-heading,
+.stream-view__events-heading {
+  margin: 0 0 12px;
+}
+
+.stream-view__card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stream-card-gap);
+}
+
+.stream-view--cols-1 .stream-view__card-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stream-view--cols-2 .stream-view__card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stream-view--cols-3 .stream-view__card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stream-claim-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--stream-card-min-height);
+  padding: var(--stream-card-padding);
+  border-radius: var(--stream-card-radius);
+  background: #fff;
+  border: 1px solid #eadfca;
+}
+
+.stream-claim-card--dead {
+  background: #f3ecec;
+  border-color: #d9b8b8;
+}
+
+.stream-claim-card__header,
+.stream-claim-card__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stream-claim-card__player,
+.stream-claim-card__role,
+.stream-claim-card__target,
+.stream-claim-card__result {
+  margin: 0;
+}
+
+.stream-claim-card__player {
+  font-weight: 700;
+}
+
+.stream-claim-card__role,
+.stream-claim-card__footer,
+.stream-view__events-day p {
+  color: #605847;
+}
+
+.stream-claim-card__result {
+  font-size: var(--stream-result-font-size);
+  font-weight: 700;
+  color: #8c2f2f;
+}
+
+.stream-claim-card__badge {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #8c2f2f;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.stream-view__events-panel {
+  align-self: start;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f7f4ec;
+  border: 1px solid #e0d8c7;
+}
+
+.stream-view__events-day + .stream-view__events-day {
+  margin-top: 12px;
+}
+
+.stream-view--events-bottom .stream-view__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stream-view--events-bottom .stream-view__events-panel {
+  order: 2;
+}
+
+.stream-view--hide-current-day .stream-view__meta-card--current-day,
+.stream-view--hide-my-role .stream-view__meta-card--my-role {
+  display: none;
+}
+
+.stream-view--header-start .stream-view__header {
+  justify-content: flex-start;
+}
+
+.stream-view--header-stack .stream-view__header {
+  flex-direction: column;
+}
+
+@media (max-width: 960px) {
+  .stream-view__body,
+  .stream-view--events-bottom .stream-view__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stream-view--cols-3 .stream-view__card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stream-view {
+    padding: 16px;
+  }
+
+  .stream-view__header,
+  .stream-claim-card__header,
+  .stream-claim-card__footer {
+    flex-direction: column;
+  }
+
+  .stream-view__card-grid,
+  .stream-view--cols-2 .stream-view__card-grid,
+  .stream-view--cols-3 .stream-view__card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stream-claim-card,
+  .stream-view__day-section,
+  .stream-view__events-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

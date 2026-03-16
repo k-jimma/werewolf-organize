@@ -2,9 +2,41 @@ require "test_helper"
 
 class BoardViewsControllerTest < ActionDispatch::IntegrationTest
   test "show returns success" do
+    store = current_store_from_fresh_session
+    seer = store.add_player(name: "Alice", number: 1, position: 1)
+    target = store.add_player(name: "Bob", number: 2, position: 2)
+    role = store.create_role_definition!(
+      name: "占い師",
+      alignment: "villager",
+      judge_result: "white",
+      slots: 1,
+      counts_as_wolf: false
+    )
+    store.update_my_role!(role_definition_id: role.id)
+    store.upsert_claim(player_id: seer.id, role_type: "seer", role_setting_id: nil, day_number: 1, memo: nil)
+    store.upsert_judge_result(
+      day_number: 1,
+      judge_type: "seer",
+      role_setting_id: nil,
+      actor_player_id: seer.id,
+      target_player_id: target.id,
+      result: "white"
+    )
+
     get view_board_path
 
     assert_response :success
     assert_includes response.body, "配信用ビュー"
+    assert_includes response.body, "あなたの役職"
+    assert_includes response.body, "占い師"
+    assert_includes response.body, "対象: 2. Bob"
+    assert_includes response.body, "結果: 白"
+  end
+
+  private
+
+  def current_store_from_fresh_session
+    get root_path
+    InMemory::SessionStore.instance.store_for(session[:board_session_key])
   end
 end
