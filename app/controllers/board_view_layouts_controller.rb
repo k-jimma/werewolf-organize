@@ -13,13 +13,17 @@ class BoardViewLayoutsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("board-view-layout-page", partial: "board_view_layouts/page", locals: {
-          game: @game,
-          stream_layout: @stream_layout,
-          stream_view: @stream_view
-        })
+        flash.now[:notice] = "レイアウト設定を保存しました。"
+        render turbo_stream: [
+          turbo_stream.replace("board-view-layout-page", partial: "board_view_layouts/page", locals: {
+            game: @game,
+            stream_layout: @stream_layout,
+            stream_view: @stream_view
+          }),
+          turbo_stream.update("flash-messages", partial: "shared/flash_messages")
+        ]
       end
-      format.html { redirect_to "/board/view/layout" }
+      format.html { redirect_to "/board/view/layout", notice: "レイアウト設定を保存しました。" }
     end
   rescue ArgumentError
     render_validation_error(field: "レイアウト設定", reason: "選択肢から指定してください")
