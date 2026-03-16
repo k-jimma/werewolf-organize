@@ -38,11 +38,13 @@ module InMemory
 
   class Game < Entity
     attr_accessor :user_id, :title, :rule_memo, :current_day_number,
-                  :allow_consecutive_guard, :allow_no_bite, :allow_self_bite
+                  :allow_consecutive_guard, :allow_no_bite, :allow_self_bite,
+                  :my_role_definition_id, :stream_layout
 
     def initialize(store:, **attrs)
       super(store: store, **attrs)
       @current_day_number ||= 1
+      @stream_layout = Store.default_stream_layout.merge(stringify_layout_keys(@stream_layout || {}))
       @allow_consecutive_guard = !!@allow_consecutive_guard
       @allow_no_bite = !!@allow_no_bite
       @allow_self_bite = !!@allow_self_bite
@@ -62,6 +64,7 @@ module InMemory
 
     def update!(attrs)
       assign(attrs)
+      @stream_layout = Store.default_stream_layout.merge(stringify_layout_keys(@stream_layout || {}))
       @allow_consecutive_guard = !!allow_consecutive_guard
       @allow_no_bite = !!allow_no_bite
       @allow_self_bite = !!allow_self_bite
@@ -99,6 +102,12 @@ module InMemory
 
     def role_definitions
       store.role_definitions
+    end
+
+    private
+
+    def stringify_layout_keys(layout)
+      layout.to_h.transform_keys(&:to_s)
     end
   end
 
@@ -242,6 +251,43 @@ module InMemory
     MIN_DAY_NUMBER = 1
     MAX_PLAYER_NAME_LENGTH = 30
     FORBIDDEN_PLAYER_NAME_PATTERN = /[[:cntrl:]]|[<>]/
+    DEFAULT_STREAM_LAYOUT = {
+      "show_current_day" => true,
+      "show_my_role" => true,
+      "event_panel_position" => "side",
+      "claim_card_columns" => 2,
+      "block_order" => %w[header claims events],
+      "card_gap" => "md",
+      "day_section_gap" => "md",
+      "card_padding" => "md",
+      "card_radius" => "md",
+      "card_min_height" => "md",
+      "header_align" => "between",
+      "title_font_size" => "lg",
+      "meta_font_size" => "md",
+      "result_font_size" => "lg",
+      "event_panel_width" => "md",
+      "main_max_width" => "xl"
+    }.freeze
+    ALLOWED_STREAM_LAYOUT_KEYS = DEFAULT_STREAM_LAYOUT.keys.freeze
+    ALLOWED_STREAM_LAYOUT_VALUES = {
+      "show_current_day" => [ true, false ].freeze,
+      "show_my_role" => [ true, false ].freeze,
+      "event_panel_position" => %w[side bottom].freeze,
+      "claim_card_columns" => [ 1, 2, 3 ].freeze,
+      "block_order" => %w[header claims events].freeze,
+      "card_gap" => %w[sm md lg].freeze,
+      "day_section_gap" => %w[sm md lg].freeze,
+      "card_padding" => %w[sm md lg].freeze,
+      "card_radius" => %w[sm md lg].freeze,
+      "card_min_height" => %w[sm md lg].freeze,
+      "header_align" => %w[start between stack].freeze,
+      "title_font_size" => %w[md lg xl].freeze,
+      "meta_font_size" => %w[sm md lg].freeze,
+      "result_font_size" => %w[md lg xl].freeze,
+      "event_panel_width" => %w[sm md lg].freeze,
+      "main_max_width" => %w[lg xl full].freeze
+    }.freeze
     ALLOWED_ROLE_TYPES = %w[seer medium hunter custom].freeze
     ALLOWED_JUDGE_TYPES = ALLOWED_ROLE_TYPES
     ALLOWED_RESULTS_BY_JUDGE_TYPE = {
@@ -254,6 +300,10 @@ module InMemory
     class << self
       def instance
         @instance ||= new
+      end
+
+      def default_stream_layout
+        DEFAULT_STREAM_LAYOUT.deep_dup
       end
     end
 
@@ -288,6 +338,14 @@ module InMemory
 
     def current_game
       @game
+    end
+
+    def current_my_role_definition
+      find_role_definition(current_game.my_role_definition_id)
+    end
+
+    def current_stream_layout
+      self.class.default_stream_layout.merge(stringify_layout_keys(current_game.stream_layout || {}))
     end
 
     def add_player(name:, number:, position:)
@@ -361,6 +419,23 @@ module InMemory
     def update_rules!(attrs)
       with_write_lock do
         current_game.update!(attrs)
+      end
+    end
+
+    def update_my_role!(role_definition_id:)
+      with_write_lock do
+        parsed_id = parse_optional_entity_id(role_definition_id)
+        raise ArgumentError, "invalid role definition reference" if role_definition_id.present? && parsed_id.nil?
+        raise ArgumentError, "invalid role definition reference" if parsed_id.present? && find_role_definition(parsed_id).nil?
+
+        current_game.update!(my_role_definition_id: parsed_id)
+      end
+    end
+
+    def update_stream_layout!(attrs)
+      with_write_lock do
+        normalized_attrs = normalize_stream_layout_update(attrs)
+        current_game.update!(stream_layout: current_stream_layout.merge(normalized_attrs))
       end
     end
 
@@ -583,6 +658,7 @@ module InMemory
         return unless role
 
         role_definitions.delete(role)
+        current_game.my_role_definition_id = nil if current_game.my_role_definition_id == role.id
         players.each do |player|
           player.role_definition_id = nil if player.role_definition_id == role.id
         end
@@ -662,6 +738,10 @@ module InMemory
       ALLOWED_ROLE_TYPES.include?(role_type.to_s)
     end
 
+    def valid_stream_layout_key?(key)
+      ALLOWED_STREAM_LAYOUT_KEYS.include?(key.to_s)
+    end
+
     def valid_judge_type?(judge_type)
       ALLOWED_JUDGE_TYPES.include?(judge_type.to_s)
     end
@@ -697,6 +777,57 @@ module InMemory
     end
 
     private
+
+    def normalize_stream_layout_update(attrs)
+      raise ArgumentError, "invalid stream layout" unless attrs.is_a?(Hash)
+
+      attrs.each_with_object({}) do |(key, value), normalized|
+        key = key.to_s
+        raise ArgumentError, "invalid stream layout key" unless valid_stream_layout_key?(key)
+
+        normalized[key] = normalize_stream_layout_value(key, value)
+      end
+    end
+
+    def normalize_stream_layout_value(key, value)
+      case key
+      when "show_current_day", "show_my_role"
+        normalize_stream_layout_boolean(value)
+      when "claim_card_columns"
+        normalized = value.to_i
+        raise ArgumentError, "invalid stream layout value" unless ALLOWED_STREAM_LAYOUT_VALUES[key].include?(normalized)
+
+        normalized
+      when "block_order"
+        normalize_stream_layout_block_order(value)
+      else
+        normalized = value.to_s
+        raise ArgumentError, "invalid stream layout value" unless ALLOWED_STREAM_LAYOUT_VALUES[key].include?(normalized)
+
+        normalized
+      end
+    end
+
+    def normalize_stream_layout_boolean(value)
+      return true if value == true || value.to_s == "true"
+      return false if value == false || value.to_s == "false"
+
+      raise ArgumentError, "invalid stream layout value"
+    end
+
+    def normalize_stream_layout_block_order(value)
+      values = Array(value).map(&:to_s)
+      allowed = ALLOWED_STREAM_LAYOUT_VALUES.fetch("block_order")
+      raise ArgumentError, "invalid stream layout value" unless values.size == allowed.size
+      raise ArgumentError, "invalid stream layout value" unless values.uniq.size == values.size
+      raise ArgumentError, "invalid stream layout value" unless values.sort == allowed.sort
+
+      values
+    end
+
+    def stringify_layout_keys(layout)
+      layout.to_h.transform_keys(&:to_s)
+    end
 
     def with_atomic_write
       with_write_lock do
