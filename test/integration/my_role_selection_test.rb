@@ -37,6 +37,24 @@ class MyRoleSelectionTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "value=\"#{role_definition.id}\" selected"
   end
 
+  test "selected my role is reflected on stream view" do
+    get root_path
+    store = current_store
+    role_definition = store.create_role_definition!(
+      name: "占い師",
+      alignment: "villager",
+      judge_result: "white",
+      slots: 1,
+      counts_as_wolf: false
+    )
+
+    patch my_role_board_path, params: { role_definition_id: role_definition.id }
+    get view_board_path
+
+    assert_includes response.body, "あなたの役職"
+    assert_includes response.body, "占い師"
+  end
+
   private
 
   def current_store
