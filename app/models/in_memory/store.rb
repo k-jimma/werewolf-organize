@@ -426,7 +426,9 @@ module InMemory
       with_write_lock do
         parsed_id = parse_optional_entity_id(role_definition_id)
         raise ArgumentError, "invalid role definition reference" if role_definition_id.present? && parsed_id.nil?
-        raise ArgumentError, "invalid role definition reference" if parsed_id.present? && find_role_definition(parsed_id).nil?
+        role_definition = find_role_definition(parsed_id) if parsed_id.present?
+        raise ArgumentError, "invalid role definition reference" if parsed_id.present? && role_definition.nil?
+        raise ArgumentError, "invalid role definition reference" if role_definition.present? && role_definition.game_id != current_game.id
 
         current_game.update!(my_role_definition_id: parsed_id)
       end
